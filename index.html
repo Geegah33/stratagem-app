@@ -159,7 +159,7 @@
 
     .app {
       display: grid;
-      grid-template-columns: 260px minmax(0, 1fr) 300px;
+      grid-template-columns: 265px minmax(0, 1fr) 300px;
       min-height: calc(100vh - 60px);
     }
 
@@ -174,7 +174,7 @@
 
     main {
       padding: 24px 28px;
-      max-width: 960px;
+      max-width: 980px;
       width: 100%;
       margin: 0 auto;
     }
@@ -192,12 +192,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       padding: 0 4px;
     }
 
+    .preset-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-bar select {
+      margin: 0;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
     .plan-item {
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid transparent;
       margin-bottom: 4px;
@@ -254,7 +265,7 @@
 
     .page-title { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
     .page-subtitle { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
-    .card-title { margin: 0 0 14px; font-size: 14px; font-weight: 600; }
+    .card-title { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
 
     .banner {
       display: flex;
@@ -301,6 +312,35 @@
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
+    .sub-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-subtle);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item:last-child { margin-bottom: 0; }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item.checked span { text-decoration: line-through; color: var(--text-muted); }
+
     .shot-box {
       border: 1px dashed var(--border-strong);
       border-radius: 10px;
@@ -327,18 +367,6 @@
       background: #fff;
       border: 1px solid var(--border);
     }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-    }
-    .check-item input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); }
 
     .rail-section { margin-bottom: 24px; }
     .rail-card {
@@ -429,6 +457,10 @@
         <p class="section-label">Playbooks</p>
         <button class="btn btn-secondary btn-sm" onclick="newPlan()">+ New</button>
       </div>
+      <div class="preset-bar">
+        <select id="presetSelect" aria-label="Presets"></select>
+        <button class="btn btn-secondary btn-sm" onclick="clonePreset()">Use Preset</button>
+      </div>
       <div id="planList"></div>
     </aside>
 
@@ -447,7 +479,7 @@
         <div class="page-header">
           <div>
             <h1 class="page-title" id="modeLabel">Edge Plan Builder</h1>
-            <p class="page-subtitle">Define your repeatable setup, entry criteria, and reference charts.</p>
+            <p class="page-subtitle">Live checkable presets, POI mapping, and reference charts.</p>
           </div>
           <div class="row">
             <button class="btn btn-secondary" onclick="toggleMode()" id="modeBtn">Read-Only Check</button>
@@ -460,15 +492,33 @@
           <div class="card">
             <h2 class="card-title">Plan Details</h2>
             <div class="grid2">
-              <label class="field">Plan Name <input id="planName" placeholder="e.g. Market Mechanics Plan" /></label>
-              <label class="field">Setup / Model Type <input id="planType" placeholder="e.g. Liquidity Sweep + Shift" /></label>
+              <label class="field">Plan Name <input id="planName" placeholder="e.g. A+ Setup Checklist" /></label>
+              <label class="field">Plan Type <input id="planType" placeholder="e.g. Failed Reaction LQ Sweep" /></label>
             </div>
-            <label class="field">Charting Process <span class="muted">(one step per line)</span>
-              <textarea id="planProcess" rows="4" placeholder="Map 4H POIs..."></textarea>
-            </label>
-            <label class="field">Non-Negotiable Entry Criteria <span class="muted">(one rule per line)</span>
-              <textarea id="planCriteria" rows="4" placeholder="HTF bias aligned..."></textarea>
-            </label>
+
+            <div class="grid2" style="margin-bottom: 14px;">
+              <div class="sub-box">
+                <h3 class="card-title">Charting Process</h3>
+                <div id="editProcessChecks" style="margin-bottom: 10px;"></div>
+                <label class="field" style="margin-bottom:0;">Edit Steps <span class="muted">(one per line)</span>
+                  <textarea id="planProcess" rows="3" onchange="syncLines('process')"></textarea>
+                </label>
+              </div>
+
+              <div class="sub-box">
+                <h3 class="card-title">POI &amp; Liquidity Mapping</h3>
+                <div id="poiChecks"></div>
+              </div>
+            </div>
+
+            <div class="sub-box" style="margin-bottom: 14px;">
+              <h3 class="card-title">Entry Criteria <span class="muted">(live checkable boxes)</span></h3>
+              <div id="editCriteriaChecks" style="margin-bottom: 10px;"></div>
+              <label class="field" style="margin-bottom:0;">Edit Criteria <span class="muted">(one rule per line)</span>
+                <textarea id="planCriteria" rows="3" onchange="syncLines('criteria')"></textarea>
+              </label>
+            </div>
+
             <label class="field">Trade Management &amp; Exit Rules
               <textarea id="planRules" rows="3" placeholder="Move SL to breakeven at 1R..."></textarea>
             </label>
@@ -493,8 +543,24 @@
 
         <div id="checklist" class="hidden">
           <div class="card">
-            <h2 class="card-title">Pre-Trade Checklist (Read-Only)</h2>
-            <div id="checklistItems"></div>
+            <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+              <h2 class="card-title" style="margin:0;">Pre-Trade Checklist (Live Read-Only)</h2>
+              <button class="btn btn-secondary btn-sm" onclick="clearPlanChecks()">Reset Checks</button>
+            </div>
+            <div class="grid2" style="margin-bottom: 14px;">
+              <div class="sub-box">
+                <h3 class="card-title">Charting Process</h3>
+                <div id="readProcessChecks"></div>
+              </div>
+              <div class="sub-box">
+                <h3 class="card-title">POI &amp; Liquidity Mapping</h3>
+                <div id="readPoiChecks"></div>
+              </div>
+            </div>
+            <div class="sub-box">
+              <h3 class="card-title">Entry Criteria</h3>
+              <div id="checklistItems"></div>
+            </div>
           </div>
           <div class="card">
             <h2 class="card-title">Reference Charts</h2>
@@ -603,24 +669,87 @@
     const todayUtc = () => new Date().toISOString().slice(0, 10);
     const $ = (id) => document.getElementById(id);
 
+    const POI_ITEMS = [
+      "Identify Swing Range Supply and Demand zones",
+      "Identify Premium and Discount Zones",
+      "Identify FVG and Order Blocks",
+      "Identify Liquidity and Inducements (if available)"
+    ];
+
+    const PRESETS = [
+      {
+        id: "preset-aplus",
+        name: "A+ Setup Checklist",
+        type: "Failed Reaction LQ Sweep",
+        process: "Map 4H POIs & daily bias\nCheck 15m pullback / continuation\nWait for LTF model confirmation",
+        criteria: "HTF bias aligned\nHigh-probability POI tapped\nLiquidity sweep + market shift\nInside killzone window",
+        rules: "Move SL to breakeven at 1R. Fixed risk only. No revenge trades."
+      },
+      {
+        id: "preset-bias",
+        name: "Daily Bias",
+        type: "HTF Narrative & Session Flow",
+        process: "Review weekly/daily range\nMark prior day highs & lows\nConfirm London/NY session alignment",
+        criteria: "Clear draw on liquidity\nNo high-impact news ambush\nSession range respected",
+        rules: "Stand aside on chop. Cap at 2 attempts."
+      },
+      {
+        id: "preset-asia",
+        name: "Asia Sweep Strategy",
+        type: "Asian Range Liquidity Raid",
+        process: "Box Asian high & low\nWait for London open sweep\nEnter on displacement + retest",
+        criteria: "Clean Asia range expansion\nSweep outside range\nMSS on execution TF",
+        rules: "TP at opposing range boundary or 1:2R."
+      },
+      {
+        id: "preset-weekly",
+        name: "Weekly Range",
+        type: "Expansion & Mean Reversion",
+        process: "Identify weekly open & extremes\nTrack mid-week reversal levels\nAlign LTF entries to edges",
+        criteria: "Price at weekly extreme\nSMT or sweep divergence\nConfirmation candle close",
+        rules: "Scale partials at equilibrium."
+      },
+      {
+        id: "preset-mechanics",
+        name: "Market Mechanics Plan",
+        type: "Structure & Inducement",
+        process: "Label internal vs external swings\nMap inducement before POI\nExecute on LTF reaction",
+        criteria: "Inducement swept\nPOI respected\nRisk-to-reward >= 1:2",
+        rules: "Hard stop on invalidation. Zero manual widening."
+      },
+      {
+        id: "preset-jason",
+        name: "Jason's Strategy",
+        type: "Custom Playbook Preset",
+        process: "Check higher-timeframe POI\nConfirm session timing\nExecute model checklist",
+        criteria: "All A+ rules met\nEmotional state calm\nWithin daily guardrail limits",
+        rules: "Honor daily lockout rules without exception."
+      }
+    ];
+
+    function makePlanFromPreset(pr, customId) {
+      return {
+        id: customId || pr.id,
+        name: pr.name,
+        type: pr.type,
+        process: pr.process,
+        criteria: pr.criteria,
+        rules: pr.rules,
+        checks: { process: {}, poi: {}, criteria: {} },
+        setupShot: "",
+        exampleShot: ""
+      };
+    }
+
     const DEFAULT_STATE = {
       tab: "edge",
-      activeId: "p1",
-      selectedId: "p1",
+      activeId: "p-aplus",
+      selectedId: "p-aplus",
       readOnly: false,
       prepConfirmedDate: "",
       lastBackupAt: 0,
       guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
-      plans: [{
-        id: "p1",
-        name: "Market Mechanics Plan",
-        type: "Failed Reaction LQ Sweep",
-        process: "Map 4H POIs\nCheck 15m pullback/continuation\nWait for LTF model",
-        criteria: "HTF bias aligned\nSweep completed\nInside killzone",
-        rules: "SL to breakeven at 1R. No revenge trades.",
-        setupShot: "",
-        exampleShot: ""
-      }],
+      plans: PRESETS.map((pr, idx) => makePlanFromPreset(pr, idx === 0 ? "p-aplus" : pr.id)),
       trades: []
     };
 
@@ -628,11 +757,19 @@
       try {
         const raw = JSON.parse(localStorage.getItem(KEY) || "null");
         if (!raw || !Array.isArray(raw.plans) || raw.plans.length === 0) return structuredCloneFallback(DEFAULT_STATE);
+        const plans = raw.plans.map(pl => ({
+          ...pl,
+          checks: {
+            process: { ...(pl.checks?.process || {}) },
+            poi: { ...(pl.checks?.poi || {}) },
+            criteria: { ...(pl.checks?.criteria || {}) }
+          }
+        }));
         return {
           ...DEFAULT_STATE,
           ...raw,
           guardrails: { ...DEFAULT_STATE.guardrails, ...(raw.guardrails || {}) },
-          plans: raw.plans,
+          plans,
           trades: Array.isArray(raw.trades) ? raw.trades : []
         };
       } catch {
@@ -655,6 +792,57 @@
     }
 
     const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
+
+    function linesOf(text) {
+      return (text || "").split("\n").map(s => s.trim()).filter(Boolean);
+    }
+
+    function renderChecklistHtml(items, group, plan) {
+      if (!items.length) return `<p class="muted">No items yet.</p>`;
+      return items.map((line, i) => {
+        const checked = !!plan.checks?.[group]?.[i];
+        return `
+          <label class="check-item ${checked ? "checked" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCheck('${group}', ${i}, this.checked)" />
+            <span>${line}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleCheck(group, index, value) {
+      const p = currentPlan();
+      p.checks = p.checks || { process: {}, poi: {}, criteria: {} };
+      p.checks[group] = p.checks[group] || {};
+      p.checks[group][index] = value;
+      save();
+      render();
+    }
+
+    function clearPlanChecks() {
+      currentPlan().checks = { process: {}, poi: {}, criteria: {} };
+      save();
+      render();
+    }
+
+    function syncLines(field) {
+      const p = currentPlan();
+      if (field === "process") p.process = $("planProcess").value;
+      if (field === "criteria") p.criteria = $("planCriteria").value;
+      save();
+      render();
+    }
+
+    function clonePreset() {
+      const chosen = PRESETS.find(pr => pr.id === $("presetSelect").value) || PRESETS[0];
+      const id = "p-" + Date.now();
+      const copy = makePlanFromPreset(chosen, id);
+      state.plans.push(copy);
+      state.selectedId = id;
+      state.readOnly = false;
+      save();
+      render();
+    }
 
     function compressImage(file, maxW = 1200, quality = 0.72) {
       return new Promise((resolve, reject) => {
@@ -715,7 +903,17 @@
 
     function newPlan() {
       const id = "p-" + Date.now();
-      state.plans.push({ id, name: "New Plan", type: "", process: "", criteria: "", rules: "", setupShot: "", exampleShot: "" });
+      state.plans.push({
+        id,
+        name: "New Plan",
+        type: "",
+        process: "",
+        criteria: "",
+        rules: "",
+        checks: { process: {}, poi: {}, criteria: {} },
+        setupShot: "",
+        exampleShot: ""
+      });
       state.selectedId = id;
       state.readOnly = false;
       save();
@@ -791,8 +989,16 @@
       event.target.value = "";
     }
 
+    function initPresetSelect() {
+      const sel = $("presetSelect");
+      if (sel.options.length) return;
+      sel.innerHTML = PRESETS.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join("");
+    }
+
     function render() {
       try {
+        initPresetSelect();
+
         ["edge", "journal", "settings"].forEach(t => {
           $("view-" + t).classList.toggle("hidden", state.tab !== t);
           $("tab-" + t).classList.toggle("active", state.tab === t);
@@ -823,6 +1029,14 @@
         $("planProcess").value = p.process || "";
         $("planCriteria").value = p.criteria || "";
         $("planRules").value = p.rules || "";
+
+        const procItems = linesOf(p.process);
+        const critItems = linesOf(p.criteria);
+
+        $("editProcessChecks").innerHTML = renderChecklistHtml(procItems, "process", p);
+        $("poiChecks").innerHTML = renderChecklistHtml(POI_ITEMS, "poi", p);
+        $("editCriteriaChecks").innerHTML = renderChecklistHtml(critItems, "criteria", p);
+
         $("editSetupPreview").innerHTML = shotPreviewHtml(p.setupShot, "setupShot", true);
         $("editExamplePreview").innerHTML = shotPreviewHtml(p.exampleShot, "exampleShot", true);
 
@@ -831,10 +1045,9 @@
         $("modeBtn").textContent = state.readOnly ? "Edit Plan" : "Read-Only Check";
         $("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
 
-        $("checklistItems").innerHTML =
-          (p.criteria || "").split("\n").filter(Boolean)
-            .map(line => `<label class="check-item"><input type="checkbox" /><span>${line}</span></label>`)
-            .join("") || `<p class="muted">No entry criteria added yet.</p>`;
+        $("readProcessChecks").innerHTML = renderChecklistHtml(procItems, "process", p);
+        $("readPoiChecks").innerHTML = renderChecklistHtml(POI_ITEMS, "poi", p);
+        $("checklistItems").innerHTML = renderChecklistHtml(critItems, "criteria", p);
 
         $("readOnlyShots").innerHTML = `
           <div class="shot-box"><div class="shot-header"><span>Setup Screenshot</span></div>${shotPreviewHtml(p.setupShot, "setupShot", false)}</div>
