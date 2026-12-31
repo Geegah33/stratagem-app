@@ -4,407 +4,485 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STRATAGEM — Edge, Guardrails & Journal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f6f7fb; --card: #fff; --text: #18181b; --muted: #52525b; --accent: #6d28d9; --border: #e4e4e7; --warn: #fef3c7; --warn-border: #f59e0b; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #fff; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
-    .app { display: grid; grid-template-columns: 250px 1fr 290px; min-height: calc(100vh - 58px); }
-    aside, main, .rail { padding: 18px; border-right: 1px solid var(--border); background: #fff; }
-    main { background: var(--bg); }
-    .rail { border-right: 0; border-left: 1px solid var(--border); }
-    .plan-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #fff; }
-    .plan-item.active-ui { border-color: var(--accent); background: #f5f3ff; }
-    .badge { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: #ede9fe; color: var(--accent); font-weight: 600; }
-    input, textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; margin-bottom: 12px; font-family: inherit; }
-    button { background: var(--accent); color: #fff; border: 0; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #e4e4e7; color: #18181b; }
-    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .banner { background: var(--warn); border: 1px solid var(--warn-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .check { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .check input { width: auto; margin: 0; }
-    .stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
-    .shot-box { border: 1px dashed var(--border); border-radius: 10px; padding: 10px; background: #fafafa; }
-    .shot-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #fff; margin-top: 8px; }
-    .muted { font-size: 12px; color: var(--muted); }
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --surface-subtle: #f9fafb;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: #f5f3ff;
+      --accent-border: #ddd6fe;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Top Navigation Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 60px;
+      padding: 0 20px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 20px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(109, 40, 217, 0.25);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #f3f4f6;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .segmented button {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 0;
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button:hover { color: var(--text); }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    .status-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--green); }
+    .status-dot.warn { background: #f59e0b; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 1px 2px rgba(109, 40, 217, 0.2);
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+    }
+    .btn-ghost:hover { background: #f3f4f6; color: var(--text); }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Main 3-Column App Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 300px;
+      min-height: calc(100vh - 60px);
+    }
+
+    aside, .rail {
+      background: var(--surface);
+      padding: 20px 16px;
+      overflow-y: auto;
+    }
+
+    aside { border-right: 1px solid var(--border); }
+    .rail { border-left: 1px solid var(--border); }
+
+    main {
+      padding: 24px 28px;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Plan Sidebar */
+    .sidebar-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .plan-item {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .plan-item:hover { background: var(--surface-subtle); border-color: var(--border); }
+    .plan-item.active-ui {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .plan-item-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .plan-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+    .badge-accent { background: #ede9fe; color: var(--accent); }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+
+    /* Cards & Headers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .page-subtitle { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Alert Banners */
+    .banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+    }
+    .banner strong { color: #92400e; }
+
+    /* Forms */
+    label.field {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+    label.field:last-child { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="number"],
+    input:not([type]),
+    textarea,
+    select {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.1);
+    }
+    textarea { resize: vertical; line-height: 1.5; }
+
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    /* Screenshot Upload Zones */
+    .shot-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--surface-subtle);
+      transition: border-color 0.15s ease;
+    }
+    .shot-box:hover { border-color: var(--accent); }
+    .shot-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .shot-box input[type="file"] {
+      width: 100%;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .shot-box img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: block;
+    }
+    .shot-empty {
+      padding: 24px 12px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    /* Checklist (Read-Only Mode) */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .check-item:hover { background: var(--surface-subtle); }
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Right Inspector Rail */
+    .rail-section { margin-bottom: 24px; }
+    .rail-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 10px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .stat-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .stat-row:first-child { padding-top: 2px; }
+    .stat-label { color: var(--text-secondary); }
+    .stat-value { font-weight: 600; color: var(--text); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .kpi-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-size: 18px; font-weight: 700; margin-top: 4px; letter-spacing: -0.02em; }
+
+    /* Trade Ledger Table */
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
-    .hidden { display: none; }
-    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } aside, .rail { border: 0; border-bottom: 1px solid var(--border); } }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .pnl-pos { color: var(--green); font-weight: 600; }
+    .pnl-neg { color: var(--red); font-weight: 600; }
+
+    .muted { font-size: 12.5px; color: var(--text-muted); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .app { grid-template-columns: 1fr; }
+      aside, .rail { border: 0; border-bottom: 1px solid var(--border); }
+      main { padding: 18px 16px; }
+      .grid2 { grid-template-columns: 1fr; }
+      .topbar { height: auto; padding: 10px 16px; flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="row">
-      <strong>STRATAGEM</strong>
-      <button class="secondary" onclick="switchTab('edge')" id="tab-edge">Edge</button>
-      <button class="secondary" onclick="switchTab('journal')" id="tab-journal">Journal</button>
-      <button class="secondary" onclick="switchTab('settings')" id="tab-settings">Guardrails Settings</button>
-    </div>
-    <div class="row">
-      <span class="muted" id="backupStatus">Backup: never</span>
-      <button class="secondary" onclick="exportBackup()">Export JSON Backup</button>
-      <input type="file" id="restoreInput" accept="application/json" class="hidden" onchange="restoreBackup(event)" />
-      <button class="secondary" onclick="document.getElementById('restoreInput').click()">Restore Backup</button>
-    </div>
-  </div>
-
-  <div class="app">
-    <aside>
-      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
-        <strong>My Plans</strong>
-        <button class="secondary" onclick="newPlan()">+ New</button>
-      </div>
-      <div id="planList"></div>
-    </aside>
-
-    <main>
-      <div id="backupBanner" class="banner hidden">
-        <div><strong>Backup Reminder:</strong> It has been 7+ days since your last JSON backup. Export a copy so screenshots and trades stay safe.</div>
-        <button onclick="exportBackup()">Backup Now</button>
-      </div>
-
-      <div id="prepBanner" class="banner hidden">
-        <div><strong>Daily Prep Check-In:</strong> Confirm your active plan &amp; session window before trading today.</div>
-        <button onclick="confirmPrep()">Confirm Ready</button>
-      </div>
-
-      <!-- EDGE TAB -->
-      <section id="view-edge">
-        <div class="card">
-          <div class="row" style="justify-content:space-between;">
-            <h2 id="modeLabel" style="margin:0;">Edge Plan Builder</h2>
-            <div class="row">
-              <button class="secondary" onclick="toggleMode()" id="modeBtn">Read-Only Check</button>
-              <button class="secondary" onclick="pinActive()">Pin Active</button>
-              <button onclick="savePlan()">Save Plan</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card" id="editor">
-          <label>Plan Name <input id="name" /></label>
-          <label>Plan Type <input id="type" /></label>
-          <label>Charting Process (one step per line) <textarea id="process" rows="4"></textarea></label>
-          <label>Entry Criteria (one rule per line) <textarea id="criteria" rows="4"></textarea></label>
-          <label>Trade Management &amp; Exit Rules <textarea id="rules" rows="3"></textarea></label>
-
-          <div class="grid2">
-            <div class="shot-box">
-              <strong>Setup Screenshot</strong>
-              <input type="file" accept="image/*" onchange="handleShotUpload(event, 'setupShot')" />
-              <div id="editSetupPreview"></div>
-            </div>
-            <div class="shot-box">
-              <strong>Entry Example</strong>
-              <input type="file" accept="image/*" onchange="handleShotUpload(event, 'exampleShot')" />
-              <div id="editExamplePreview"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card hidden" id="checklist">
-          <h3 style="margin-top:0;">Pre-Trade Checklist (Read-Only)</h3>
-          <div id="checklistItems"></div>
-          <div class="grid2" id="readOnlyShots" style="margin-top:12px;"></div>
-        </div>
-      </section>
-
-      <!-- JOURNAL TAB -->
-      <section id="view-journal" class="hidden">
-        <div class="card">
-          <h2 style="margin-top:0;">Log Trade (Auto-Tagged to Active Plan)</h2>
-          <div class="grid2">
-            <label>Symbol <input id="tSymbol" placeholder="EURUSD" /></label>
-            <label>Net P&amp;L ($) <input id="tPnl" type="number" step="0.01" placeholder="-150" /></label>
-          </div>
-          <div class="grid2">
-            <label>Emotion Tag <input id="tEmotion" placeholder="Calm / Impatient / Revenge" /></label>
-            <label>Followed Plan?
-              <select id="tCompliant">
-                <option value="true">Yes (Compliant)</option>
-                <option value="false">No (Rule Break)</option>
-              </select>
-            </label>
-          </div>
-          <label>Notes <input id="tNotes" placeholder="What happened?" /></label>
-          <button onclick="addTrade()">Save Trade</button>
-        </div>
-
-        <div class="card">
-          <h3 style="margin-top:0;">Trade History</h3>
-          <table>
-            <thead><tr><th>Date</th><th>Symbol</th><th>Plan</th><th>P&amp;L</th><th>Compliant</th><th>Emotion</th></tr></thead>
-            <tbody id="tradeRows"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- SETTINGS TAB -->
-      <section id="view-settings" class="hidden">
-        <div class="card">
-          <h2 style="margin-top:0;">Universal Guardrails (Applies to All Plans)</h2>
-          <div class="grid2">
-            <label>Max trades / day <input id="sTrades" type="number" min="1" /></label>
-            <label>Max daily loss ($) <input id="sLoss" type="number" min="0" /></label>
-            <label>Max daily profit ($) <input id="sProfit" type="number" min="0" /></label>
-            <label>Risk / trade (%) <input id="sRisk" type="number" step="0.1" min="0.1" /></label>
-          </div>
-          <label>Trading Window (UTC) <input id="sWindow" placeholder="08:00-17:00" /></label>
-          <button onclick="saveGuardrails()">Save Guardrails</button>
-        </div>
-      </section>
-    </main>
-
-    <div class="rail">
-      <h3 style="margin-top:0;">Universal Guardrails</h3>
-      <div class="stat"><span>Max trades / day</span><strong id="gTrades">5</strong></div>
-      <div class="stat"><span>Max daily loss</span><strong id="gLoss">$300</strong></div>
-      <div class="stat"><span>Max daily profit</span><strong id="gProfit">$100</strong></div>
-      <div class="stat"><span>Risk / trade</span><strong id="gRisk">1%</strong></div>
-      <div class="stat"><span>Window (UTC)</span><strong id="gWindow">08:00-17:00</strong></div>
-
-      <h3 style="margin-top:20px;">Active Plan Stats</h3>
-      <div class="stat"><span>Trades</span><strong id="stCount">0</strong></div>
-      <div class="stat"><span>Win rate</span><strong id="stWin">0%</strong></div>
-      <div class="stat"><span>Net P&amp;L</span><strong id="stPnl">$0.00</strong></div>
-      <div class="stat"><span>Compliance</span><strong id="stComp">0%</strong></div>
-    </div>
-  </div>
-
-  <script>
-    const KEY = "stratagem_app_v3";
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-    const todayUtc = () => new Date().toISOString().slice(0, 10);
-
-    const DEFAULT_STATE = {
-      tab: "edge",
-      activeId: "p1",
-      selectedId: "p1",
-      readOnly: false,
-      prepConfirmedDate: "",
-      lastBackupAt: 0,
-      guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
-      plans: [{
-        id: "p1",
-        name: "Market Mechanics Plan",
-        type: "Failed Reaction LQ Sweep",
-        process: "Map 4H POIs\nCheck 15m pullback/continuation\nWait for LTF model",
-        criteria: "HTF bias aligned\nSweep completed\nInside killzone",
-        rules: "SL to breakeven at 1R. No revenge trades.",
-        setupShot: "",
-        exampleShot: ""
-      }],
-      trades: []
-    };
-
-    let state = JSON.parse(localStorage.getItem(KEY) || "null") || DEFAULT_STATE;
-    function save() {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(state));
-      } catch (err) {
-        alert("Browser storage is full (likely from large screenshots). Export a JSON backup and remove an image.");
-      }
-    }
-    const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
-
-    function compressImage(file, maxW = 1200, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxW / img.width);
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handleShotUpload(event, field) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const dataUrl = await compressImage(file);
-      currentPlan()[field] = dataUrl;
-      save();
-      render();
-    }
-
-    function clearShot(field) {
-      currentPlan()[field] = "";
-      save();
-      render();
-    }
-
-    function shotPreviewHtml(dataUrl, field, allowRemove) {
-      if (!dataUrl) return `<div class="muted" style="margin-top:6px;">No screenshot attached.</div>`;
-      const btn = allowRemove ? `<button type="button" class="secondary" style="margin-top:6px;" onclick="clearShot('${field}')">Remove Image</button>` : "";
-      return `<img src="${dataUrl}" alt="${field}" />${btn}`;
-    }
-
-    function switchTab(t) { state.tab = t; save(); render(); }
-    function confirmPrep() { state.prepConfirmedDate = todayUtc(); save(); render(); }
-
-    function savePlan() {
-      const p = currentPlan();
-      p.name = name.value.trim() || "Untitled Plan";
-      p.type = type.value.trim();
-      p.process = process.value;
-      p.criteria = criteria.value;
-      p.rules = rules.value;
-      save();
-      render();
-    }
-
-    function newPlan() {
-      const id = "p-" + Date.now();
-      state.plans.push({ id, name: "New Plan", type: "", process: "", criteria: "", rules: "", setupShot: "", exampleShot: "" });
-      state.selectedId = id;
-      state.readOnly = false;
-      save();
-      render();
-    }
-
-    function pinActive() { state.activeId = currentPlan().id; save(); render(); }
-    function toggleMode() { state.readOnly = !state.readOnly; save(); render(); }
-
-    function saveGuardrails() {
-      state.guardrails = {
-        maxTrades: Number(sTrades.value) || 5,
-        maxLoss: Number(sLoss.value) || 300,
-        maxProfit: Number(sProfit.value) || 100,
-        riskPct: Number(sRisk.value) || 1,
-        windowUtc: sWindow.value.trim() || "08:00-17:00"
-      };
-      save();
-      render();
-    }
-
-    function addTrade() {
-      const pnl = Number(tPnl.value) || 0;
-      state.trades.unshift({
-        date: todayUtc(),
-        symbol: (tSymbol.value || "ASSET").toUpperCase(),
-        planId: state.activeId,
-        pnl,
-        compliant: tCompliant.value === "true",
-        emotion: tEmotion.value.trim() || "Neutral",
-        notes: tNotes.value.trim()
-      });
-      tSymbol.value = ""; tPnl.value = ""; tEmotion.value = ""; tNotes.value = "";
-      save();
-      render();
-    }
-
-    function exportBackup() {
-      state.lastBackupAt = Date.now();
-      save();
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `stratagem-backup-${todayUtc()}.json`;
-      a.click();
-      render();
-    }
-
-    function restoreBackup(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (!Array.isArray(parsed.plans) || !Array.isArray(parsed.trades)) {
-            alert("That file doesn't look like a STRATAGEM backup.");
-            return;
-          }
-          state = {
-            ...DEFAULT_STATE,
-            ...parsed,
-            guardrails: { ...DEFAULT_STATE.guardrails, ...(parsed.guardrails || {}) }
-          };
-          save();
-          render();
-          alert("Backup restored.");
-        } catch {
-          alert("Could not read that backup file.");
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = "";
-    }
-
-    function render() {
-      ["edge", "journal", "settings"].forEach(t => {
-        document.getElementById("view-" + t).classList.toggle("hidden", state.tab !== t);
-        document.getElementById("tab-" + t).className = state.tab === t ? "" : "secondary";
-      });
-
-      const last = Number(state.lastBackupAt || 0);
-      const due = !last || (Date.now() - last) >= SEVEN_DAYS_MS;
-      document.getElementById("backupBanner").classList.toggle("hidden", !due);
-      document.getElementById("backupStatus").textContent = last ? `Backup: ${new Date(last).toISOString().slice(0, 10)}` : "Backup: never";
-
-      document.getElementById("prepBanner").classList.toggle("hidden", state.prepConfirmedDate === todayUtc());
-
-      const list = document.getElementById("planList");
-      list.innerHTML = "";
-      state.plans.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
-        div.innerHTML = `<strong>${p.name}</strong><div class="muted">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
-        div.onclick = () => { state.selectedId = p.id; save(); render(); };
-        list.appendChild(div);
-      });
-
-      const p = currentPlan();
-      name.value = p.name || ""; type.value = p.type || ""; process.value = p.process || ""; criteria.value = p.criteria || ""; rules.value = p.rules || "";
-      editSetupPreview.innerHTML = shotPreviewHtml(p.setupShot, "setupShot", true);
-      editExamplePreview.innerHTML = shotPreviewHtml(p.exampleShot, "exampleShot", true);
-
-      document.getElementById("editor").classList.toggle("hidden", state.readOnly);
-      document.getElementById("checklist").classList.toggle("hidden", !state.readOnly);
-      document.getElementById("modeBtn").textContent = state.readOnly ? "Edit Mode" : "Read-Only Check";
-      document.getElementById("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
-      document.getElementById("checklistItems").innerHTML = (p.criteria || "").split("\n").filter(Boolean)
-        .map(line => `<label class="check"><input type="checkbox" /><span>${line}</span></label>`).join("") || "<p>No criteria yet.</p>";
-      readOnlyShots.innerHTML = `
-        <div class="shot-box"><strong>Setup Screenshot</strong>${shotPreviewHtml(p.setupShot, "setupShot", false)}</div>
-        <div class="shot-box"><strong>Entry Example</strong>${shotPreviewHtml(p.exampleShot, "exampleShot", false)}</div>
-      `;
-
-      const g = state.guardrails;
-      gTrades.textContent = g.maxTrades; gLoss.textContent = "$" + g.maxLoss; gProfit.textContent = "$" + g.maxProfit; gRisk.textContent = g.riskPct + "%"; gWindow.textContent = g.windowUtc;
-      sTrades.value = g.maxTrades; sLoss.value = g.maxLoss; sProfit.value = g.maxProfit; sRisk.value = g.riskPct; sWindow.value = g.windowUtc;
-
-      const activeTrades = state.trades.filter(tr => tr.planId === state.activeId);
-      const wins = activeTrades.filter(tr => tr.pnl > 0).length;
-      const comp = activeTrades.filter(tr => tr.compliant).length;
-      const pnlSum = activeTrades.reduce((acc, tr) => acc + tr.pnl, 0);
-      stCount.textContent = activeTrades.length;
-      stWin.textContent = activeTrades.length ? Math.round((wins / activeTrades.length) * 100) + "%" : "0%";
-      stPnl.textContent = (pnlSum >= 0 ? "$" : "-$") + Math.abs(pnlSum).toFixed(2);
-      stComp.textContent = activeTrades.length ? Math.round((comp / activeTrades.length) * 100) + "%" : "0%";
-
-      const planMap = Object.fromEntries(state.plans.map(pl => [pl.id, pl.name]));
-      tradeRows.innerHTML = state.trades.map(tr => `
-        <tr>
-          <td>${tr.date}</td><td>${tr.symbol}</td><td>${planMap[tr.planId] || "Active"}</td>
-          <td>${tr.pnl >= 0 ? "$" : "-$"}${Math.abs(tr.pnl).toFixed(2)}</td>
-          <td>${tr.compliant ? "Yes" : "No"}</td><td>${tr.emotion}</td>
-        </tr>`).join("") || `<tr><td colspan="6">No trades logged yet.</td></tr>`;
-    }
-
-    render();
-  </script>
-</body>
-</html>
+  <header class="topbar">
+    <div class="brand-group
