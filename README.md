@@ -1,0 +1,2 @@
+# stratagem-app
+Trade Strategy
