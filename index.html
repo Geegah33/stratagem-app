@@ -61,16 +61,7 @@
     }
 
     .brand-group { display: flex; align-items: center; gap: 18px; }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.02em;
-    }
-
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
     .brand-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
 
     .segmented {
@@ -134,35 +125,20 @@
 
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-primary:hover { background: var(--accent-hover); }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
     .btn-secondary:hover { background: var(--surface-subtle); border-color: var(--border-strong); }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
     .app {
       display: grid;
-      grid-template-columns: 268px minmax(0, 1fr) 292px;
+      grid-template-columns: 268px minmax(0, 1fr) 316px;
       min-height: calc(100vh - 58px);
     }
 
-    aside, .rail {
-      background: var(--surface);
-      padding: 18px 16px;
-      overflow-y: auto;
-    }
-
+    aside, .rail { background: var(--surface); padding: 18px 16px; overflow-y: auto; }
     aside { border-right: 1px solid var(--border); }
     .rail { border-left: 1px solid var(--border); background: var(--bg); }
-
-    main {
-      background: var(--surface);
-      padding: 24px 32px;
-      min-width: 0;
-    }
+    main { background: var(--surface); padding: 24px 32px; min-width: 0; }
 
     .section-kicker {
       font-size: 11px;
@@ -189,34 +165,12 @@
     }
     .plan-item:hover { background: var(--surface-subtle); }
     .plan-item.active-ui { background: var(--accent-soft); border-color: var(--accent-border); }
-    .plan-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .plan-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .plan-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 600; }
+    .plan-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .dot-red { width: 6px; height: 6px; border-radius: 999px; background: #ef4444; display: inline-block; margin-right: 6px; }
     .dot-amber { width: 6px; height: 6px; border-radius: 999px; background: #f59e0b; display: inline-block; margin-right: 6px; }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
     .badge-active { background: var(--accent); color: #fff; }
     .badge-green { background: var(--green-soft); color: var(--green); }
     .badge-red { background: var(--red-soft); color: var(--red); }
@@ -261,186 +215,113 @@
     }
     .title-input:focus { background: var(--surface-subtle); border-color: var(--border-strong); outline: none; }
 
-    .active-toggle-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 22px;
-      font-size: 13.5px;
-      font-weight: 500;
-    }
+    .active-toggle-row { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 22px; font-size: 13.5px; font-weight: 500; }
     .switch {
-      width: 38px;
-      height: 22px;
-      border-radius: 999px;
-      background: #d1d5db;
-      position: relative;
-      border: 0;
-      cursor: pointer;
-      padding: 0;
+      width: 38px; height: 22px; border-radius: 999px; background: #d1d5db;
+      position: relative; border: 0; cursor: pointer; padding: 0;
     }
     .switch.on { background: var(--accent); }
     .switch::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      background: #fff;
-      transition: transform 0.15s ease;
+      content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+      border-radius: 999px; background: #fff; transition: transform 0.15s ease;
     }
     .switch.on::after { transform: translateX(16px); }
 
     .block { margin-bottom: 24px; }
-    .block-heading {
-      font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin: 0 0 10px;
-    }
-
+    .block-heading { font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 10px; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    .step-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-    }
     .step-num {
-      width: 22px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 600;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 999px; background: var(--accent-soft);
+      color: var(--accent); font-size: 12px; font-weight: 600; display: grid; place-items: center; flex-shrink: 0;
     }
 
     .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13.5px;
-      color: var(--text);
+      display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px;
+      border-radius: 8px; cursor: pointer; font-size: 13.5px; color: var(--text);
     }
     .check-row:hover { background: var(--surface-subtle); }
-    .check-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin: 2px 0 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; }
     .check-row.checked span { color: var(--text-muted); text-decoration: line-through; }
 
-    .poi-panel {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      background: var(--surface-subtle);
-    }
+    .poi-panel { border: 1px solid var(--border); border-radius: 10px; padding: 14px; background: var(--surface-subtle); }
 
     textarea, input[type="text"], input[type="number"], select {
-      width: 100%;
-      font-family: inherit;
-      font-size: 13.5px;
-      color: var(--text);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      outline: none;
+      width: 100%; font-family: inherit; font-size: 13.5px; color: var(--text);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 12px; outline: none;
     }
     textarea:focus, input:focus, select:focus { border-color: var(--accent); }
     textarea { resize: vertical; line-height: 1.5; }
 
-    label.field {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 12px;
-    }
+    label.field { display: block; font-size: 12.5px; font-weight: 500; color: var(--text-secondary); margin-bottom: 12px; }
     label.field > input, label.field > textarea, label.field > select { margin-top: 6px; }
 
-    .shot-box {
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
-      padding: 12px;
-      background: var(--surface-subtle);
-    }
+    .shot-box { border: 1px dashed var(--border-strong); border-radius: 10px; padding: 12px; background: var(--surface-subtle); }
     .shot-label { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
     .shot-box input[type="file"] { width: 100%; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
-    .shot-box img {
-      width: 100%;
-      max-height: 220px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      display: block;
-    }
-    .shot-empty {
-      height: 132px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #fff;
-      display: grid;
-      place-items: center;
-      color: var(--text-muted);
-      font-size: 12.5px;
-    }
+    .shot-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: #fff; display: block; }
+    .shot-empty { height: 132px; border-radius: 8px; border: 1px solid var(--border); background: #fff; display: grid; place-items: center; color: var(--text-muted); font-size: 12.5px; }
 
-    .rail-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-    .rail-title {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin: 0 0 10px;
-    }
+    /* Right Rail & ICT Killzone Scrubber */
+    .rail-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
+    .rail-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
     .rail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .rail-num { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
     .rail-cap { font-size: 11px; color: var(--text-muted); }
 
-    .card {
-      background: var(--surface);
+    .kz-select { margin: 0 0 10px; padding: 6px 8px; font-size: 12px; }
+    .kz-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; gap: 8px; }
+    .kz-status { font-weight: 600; color: var(--accent); }
+    .kz-track-wrap { position: relative; padding: 8px 0 4px; }
+    .kz-track {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      background: #eef2f7;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      margin-bottom: 16px;
+      overflow: hidden;
     }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th {
-      text-align: left;
-      padding: 10px 12px;
+    .kz-seg { position: absolute; top: 0; bottom: 0; opacity: 0.85; }
+    .kz-needle {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      width: 2.5px;
+      background: var(--text);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 2px #fff;
+      pointer-events: none;
+    }
+    .kz-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+    .kz-list { margin-top: 10px; display: grid; gap: 5px; }
+    .kz-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       font-size: 11.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 7px;
       background: var(--surface-subtle);
+      border: 1px solid transparent;
     }
+    .kz-row.active-kz { border-color: var(--accent-border); background: var(--accent-soft); font-weight: 600; }
+    .kz-alert {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      font-weight: 500;
+    }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px 12px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
     td { padding: 11px 12px; border-bottom: 1px solid var(--border); color: var(--text-secondary); }
     .pnl-pos { color: var(--green); font-weight: 600; }
     .pnl-neg { color: var(--red); font-weight: 600; }
@@ -496,7 +377,7 @@
         <button class="btn btn-secondary btn-sm" onclick="exportBackup()">Backup Now</button>
       </div>
       <div id="prepBanner" class="banner hidden">
-        <div><strong>Daily prep:</strong> Confirm your pinned active plan and UTC window before trading.</div>
+        <div><strong>Daily prep:</strong> Confirm your pinned active plan and trading window before trading.</div>
         <button class="btn btn-primary btn-sm" onclick="confirmPrep()">Confirm Ready</button>
       </div>
 
@@ -520,7 +401,7 @@
               <div class="block-heading">Charting Process</div>
               <div id="editProcessSteps" style="margin-bottom:10px;"></div>
               <label class="field" style="margin-bottom:0;">Edit Steps <span class="muted">(one per line)</span>
-                <textarea id="planProcess" rows="3" onchange="syncText('process')"></textarea>
+                <textarea id="planProcess" rows="4" onchange="syncText('process')"></textarea>
               </label>
             </div>
 
@@ -675,9 +556,29 @@
         </div>
       </div>
 
+      <!-- ICT Killzones Scrubber Widget (above Trading Window) -->
+      <div class="rail-card" id="killzoneWidget">
+        <p class="rail-title">
+          <span>ICT Killzones</span>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:11px;" onclick="togglePing()" id="pingBtn">Ping: On</button>
+        </p>
+        <select class="kz-select" id="tzSelect" aria-label="Location Timezone" onchange="setTimezone(this.value)"></select>
+        <div class="kz-meta">
+          <span class="kz-status" id="kzStatus">Checking...</span>
+          <span class="tabular muted" id="kzClock">--:--:--</span>
+        </div>
+        <div class="kz-track-wrap">
+          <div class="kz-track" id="kzTrack"></div>
+          <div class="kz-ticks"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
+        </div>
+        <div class="kz-list" id="kzList"></div>
+        <div class="kz-alert hidden" id="kzAlert"></div>
+      </div>
+
       <div class="rail-card">
         <p class="rail-title">Trading Window</p>
         <div class="rail-num tabular" id="gWindow">08:00 - 17:00 (UTC)</div>
+        <div class="muted tabular" id="gWindowLocal" style="margin-top:3px;"></div>
       </div>
     </div>
   </div>
@@ -688,6 +589,24 @@
     const todayUtc = () => new Date().toISOString().slice(0, 10);
     const $ = (id) => document.getElementById(id);
 
+    const TIMEZONES = [
+      { id: "Africa/Dar_es_Salaam", label: "Tanzania — Dar es Salaam (EAT, UTC+3)" },
+      { id: "UTC", label: "UTC (Coordinated Universal Time)" },
+      { id: "America/New_York", label: "New York (EST/EDT)" },
+      { id: "Europe/London", label: "London (GMT/BST)" },
+      { id: "Europe/Amsterdam", label: "Amsterdam (CET/CEST)" },
+      { id: "Asia/Tokyo", label: "Tokyo (JST, UTC+9)" },
+      { id: "Asia/Singapore", label: "Singapore (SGT, UTC+8)" }
+    ];
+
+    // Standard ICT Killzones in UTC minutes from midnight
+    const KILLZONES = [
+      { id: "asian", name: "Asian KZ", startUtc: 0, endUtc: 240, color: "#0ea5e9" },
+      { id: "london", name: "London KZ", startUtc: 420, endUtc: 600, color: "#7c3aed" },
+      { id: "ny_am", name: "NY AM KZ", startUtc: 720, endUtc: 900, color: "#059669" },
+      { id: "london_close", name: "London Close", startUtc: 900, endUtc: 1020, color: "#d97706" }
+    ];
+
     const POI_ITEMS = [
       "Identify Swing Range Supply and Demand zones",
       "Identify Premium and Discount Zones",
@@ -695,68 +614,58 @@
       "Identify Liquidity and Inducements (if available)"
     ];
 
+    const FULL_PROCESS = [
+      "Mark HTF range + premium/discount",
+      "Mark liquidity (PDH/PDL + equal highs/lows)",
+      "Decide continuation vs pullback vs reversal",
+      "Pick ONE target (opposing zone/structure)",
+      "Define invalidation: price breaks + holds beyond X"
+    ].join("\n");
+
     const PRESETS = [
       {
-        id: "preset-aplus",
-        dot: "dot-red",
-        subtitle: "The 5 Golden Rules",
-        name: "A+ Setup Checklist",
-        process: "Mark HTF range + premium/discount\nMark liquidity (PDH/PDL + equal highs/lows)\nDecide continuation vs pullback vs reversal",
+        id: "preset-aplus", dot: "dot-red", subtitle: "The 5 Golden Rules", name: "A+ Setup Checklist",
+        process: FULL_PROCESS,
         criteria: "Bias Alignment\nHigh Probability POI\nLQ Sweep + Market Shift\nDuring Killzone\nAsymmetric Risk to Reward",
         rules: "Predefine risk before entry (fixed R). Set and forget.",
         exit: "Exit at opposing zone/structure or invalidation.",
         notes: "Bias is a plan + invalidation, not a prediction."
       },
       {
-        id: "preset-bias",
-        dot: "dot-amber",
-        subtitle: "Under 5 Minutes",
-        name: "Daily Bias",
-        process: "Review weekly/daily range\nMark prior day highs & lows\nConfirm session alignment",
+        id: "preset-bias", dot: "dot-amber", subtitle: "Under 5 Minutes", name: "Daily Bias",
+        process: FULL_PROCESS,
         criteria: "Clear draw on liquidity\nNo high-impact news ambush",
         rules: "Stand aside on chop. Cap at 2 attempts.",
         exit: "Close before session rollover.",
         notes: "If you can't say your bias in one sentence, you don't have one."
       },
       {
-        id: "preset-asia",
-        dot: "dot-red",
-        subtitle: "Asia High/Low LQ Sweep",
-        name: "Asia Sweep Strategy",
-        process: "Box Asian high & low\nWait for London open sweep\nEnter on displacement + retest",
+        id: "preset-asia", dot: "dot-red", subtitle: "Asia High/Low LQ Sweep", name: "Asia Sweep Strategy",
+        process: FULL_PROCESS,
         criteria: "Clean Asia range\nSweep outside range\nMSS on execution TF",
         rules: "Move SL to BE at 1R.",
         exit: "Target opposing range extreme.",
         notes: "Avoid chasing late breakouts."
       },
       {
-        id: "preset-mechanics",
-        dot: "dot-amber",
-        subtitle: "LQ Sweep Entry Model",
-        name: "Market Mechanics Plan",
-        process: "Label internal vs external swings\nMap inducement before POI\nExecute on LTF reaction",
+        id: "preset-mechanics", dot: "dot-amber", subtitle: "LQ Sweep Entry Model", name: "Market Mechanics Plan",
+        process: FULL_PROCESS,
         criteria: "Inducement swept\nPOI respected\nR:R >= 1:2",
         rules: "Hard stop on invalidation.",
         exit: "Scale partials at equilibrium.",
         notes: "Execution discipline over prediction."
       },
       {
-        id: "preset-weekly",
-        dot: "dot-red",
-        subtitle: "Aiming to capture the weekly range",
-        name: "Weekly Range",
-        process: "Identify weekly open & extremes\nTrack mid-week reversals",
+        id: "preset-weekly", dot: "dot-red", subtitle: "Aiming to capture the weekly range", name: "Weekly Range",
+        process: FULL_PROCESS,
         criteria: "Price at weekly extreme\nConfirmation candle close",
         rules: "Fixed risk only.",
         exit: "Partial at range midpoint.",
         notes: "Patience at edges."
       },
       {
-        id: "preset-jason",
-        dot: "dot-red",
-        subtitle: "London Checklist",
-        name: "Jason's Strategy",
-        process: "Check HTF POI\nConfirm London timing",
+        id: "preset-jason", dot: "dot-red", subtitle: "London Checklist", name: "Jason's Strategy",
+        process: FULL_PROCESS,
         criteria: "All A+ rules met\nCalm emotional state",
         rules: "Honor daily lockout rules.",
         exit: "Fixed R target.",
@@ -766,28 +675,17 @@
 
     function planFromPreset(pr, id) {
       return {
-        id: id || pr.id,
-        subtitle: pr.subtitle,
-        dot: pr.dot || "dot-amber",
-        name: pr.name,
-        process: pr.process,
-        criteria: pr.criteria,
-        rules: pr.rules,
-        exit: pr.exit,
-        notes: pr.notes,
-        checks: { process: {}, poi: {}, criteria: {} },
-        setupShot: "",
-        exampleShot: ""
+        id: id || pr.id, subtitle: pr.subtitle, dot: pr.dot || "dot-amber", name: pr.name,
+        process: pr.process, criteria: pr.criteria, rules: pr.rules, exit: pr.exit, notes: pr.notes,
+        checks: { process: {}, poi: {}, criteria: {} }, setupShot: "", exampleShot: ""
       };
     }
 
     const DEFAULT_STATE = {
-      tab: "edge",
-      activeId: "p-aplus",
-      selectedId: "p-aplus",
-      readOnly: false,
-      prepConfirmedDate: "",
-      lastBackupAt: 0,
+      tab: "edge", activeId: "p-aplus", selectedId: "p-aplus", readOnly: false,
+      prepConfirmedDate: "", lastBackupAt: 0,
+      timezone: "Africa/Dar_es_Salaam",
+      pingEnabled: true,
       guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
       plans: PRESETS.slice(0, 4).map((pr, i) => planFromPreset(pr, i === 0 ? "p-aplus" : pr.id)),
       trades: []
@@ -800,6 +698,8 @@
         return {
           ...DEFAULT_STATE,
           ...raw,
+          timezone: raw.timezone || "Africa/Dar_es_Salaam",
+          pingEnabled: raw.pingEnabled !== false,
           guardrails: { ...DEFAULT_STATE.guardrails, ...(raw.guardrails || {}) },
           plans: raw.plans.map(pl => ({
             ...pl,
@@ -817,9 +717,123 @@
     }
 
     let state = loadState();
+    let firedAlerts = new Set();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
     const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
     const linesOf = (t) => (t || "").split("\n").map(s => s.trim()).filter(Boolean);
+
+    function setTimezone(tz) { state.timezone = tz; save(); updateKillzones(); }
+    function togglePing() { state.pingEnabled = !state.pingEnabled; save(); updateKillzones(); }
+
+    function playPing() {
+      if (!state.pingEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.06;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch {}
+    }
+
+    function utcMinutesToTzHm(utcMins, tz) {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), Math.floor(utcMins / 60), utcMins % 60));
+      return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+    }
+
+    function getTzMinuteOfDay(now, tz) {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(now);
+      const h = Number(parts.find(p => p.type === "hour")?.value || 0);
+      const m = Number(parts.find(p => p.type === "minute")?.value || 0);
+      return (h * 60 + m) % 1440;
+    }
+
+    function updateKillzones() {
+      const tz = state.timezone || "Africa/Dar_es_Salaam";
+      const now = new Date();
+      const utcMins = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+      const localMins = getTzMinuteOfDay(now, tz);
+
+      $("pingBtn").textContent = state.pingEnabled ? "Ping: On" : "Ping: Off";
+      $("kzClock").textContent = new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now);
+
+      // Compute offset in minutes from UTC for scrubber positioning
+      const offsetMins = ((localMins - Math.floor(utcMins) + 2160) % 1440) - 720;
+      const needlePct = (((utcMins + offsetMins) % 1440 + 1440) % 1440) / 1440 * 100;
+
+      let activeName = "Outside Killzones";
+      let alertText = "";
+
+      const segsHtml = KILLZONES.map(kz => {
+        const s = ((kz.startUtc + offsetMins) % 1440 + 1440) % 1440;
+        const e = ((kz.endUtc + offsetMins) % 1440 + 1440) % 1440;
+        if (e > s) {
+          return `<div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((e - s) / 1440) * 100}%;background:${kz.color};"></div>`;
+        }
+        return `
+          <div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((1440 - s) / 1440) * 100}%;background:${kz.color};"></div>
+          <div class="kz-seg" style="left:0%;width:${(e / 1440) * 100}%;background:${kz.color};"></div>
+        `;
+      }).join("");
+
+      const rowsHtml = KILLZONES.map(kz => {
+        const inZone = utcMins >= kz.startUtc && utcMins < kz.endUtc;
+        if (inZone) activeName = kz.name;
+
+        const minsToStart = (kz.startUtc - utcMins + 1440) % 1440;
+        const minsToEnd = (kz.endUtc - utcMins + 1440) % 1440;
+        const bucket = now.toISOString().slice(0, 16);
+
+        if (minsToStart > 0 && minsToStart <= 10) {
+          alertText = `${kz.name} starts in ${Math.ceil(minsToStart)} min`;
+          const key = `${kz.id}-start-${bucket}`;
+          if (!firedAlerts.has(key)) { firedAlerts.add(key); playPing(); }
+        } else if (inZone && minsToEnd > 0 && minsToEnd <= 10) {
+          alertText = `${kz.name} ends in ${Math.ceil(minsToEnd)} min`;
+          const key = `${kz.id}-end-${bucket}`;
+          if (!firedAlerts.has(key)) { firedAlerts.add(key); playPing(); }
+        }
+
+        const startLocal = utcMinutesToTzHm(kz.startUtc, tz);
+        const endLocal = utcMinutesToTzHm(kz.endUtc, tz);
+        return `
+          <div class="kz-row ${inZone ? "active-kz" : ""}">
+            <span><i style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${kz.color};margin-right:6px;"></i>${kz.name}</span>
+            <span class="tabular">${startLocal}–${endLocal}</span>
+          </div>
+        `;
+      }).join("");
+
+      $("kzTrack").innerHTML = segsHtml + `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
+      $("kzList").innerHTML = rowsHtml;
+      $("kzStatus").textContent = activeName;
+
+      const alertEl = $("kzAlert");
+      if (alertText) {
+        alertEl.textContent = `10m Alert: ${alertText}`;
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
+
+      // Local conversion for Trading Window
+      const winParts = (state.guardrails.windowUtc || "08:00-17:00").split("-");
+      if (winParts.length === 2) {
+        const toMins = (hm) => {
+          const [h, m] = hm.trim().split(":").map(Number);
+          return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+        };
+        const lStart = utcMinutesToTzHm(toMins(winParts[0]), tz);
+        const lEnd = utcMinutesToTzHm(toMins(winParts[1]), tz);
+        $("gWindowLocal").textContent = `${lStart} – ${lEnd} (${tz.split("/").pop().replace("_", " ")})`;
+      }
+    }
 
     function renderChecks(items, group, plan, numbered = false) {
       if (!items.length) return `<p class="muted">No items yet.</p>`;
@@ -836,35 +850,22 @@
       }).join("");
     }
 
-    function toggleCheck(group, idx, val) {
-      const p = currentPlan();
-      p.checks[group][idx] = val;
-      save();
-      render();
-    }
-
-    function clearPlanChecks() {
-      currentPlan().checks = { process: {}, poi: {}, criteria: {} };
-      save();
-      render();
-    }
+    function toggleCheck(group, idx, val) { currentPlan().checks[group][idx] = val; save(); render(); }
+    function clearPlanChecks() { currentPlan().checks = { process: {}, poi: {}, criteria: {} }; save(); render(); }
 
     function syncText(field) {
       const p = currentPlan();
       if (field === "process") p.process = $("planProcess").value;
       if (field === "criteria") p.criteria = $("planCriteria").value;
-      save();
-      render();
+      save(); render();
     }
 
     function clonePreset() {
       const pr = PRESETS.find(x => x.id === $("presetSelect").value) || PRESETS[0];
       const id = "p-" + Date.now();
       state.plans.push(planFromPreset(pr, id));
-      state.selectedId = id;
-      state.readOnly = false;
-      save();
-      render();
+      state.selectedId = id; state.readOnly = false;
+      save(); render();
     }
 
     function compressImage(file, maxW = 1200, quality = 0.72) {
@@ -875,16 +876,13 @@
           img.onload = () => {
             const s = Math.min(1, maxW / img.width);
             const c = document.createElement("canvas");
-            c.width = Math.round(img.width * s);
-            c.height = Math.round(img.height * s);
+            c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
             c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
             resolve(c.toDataURL("image/jpeg", quality));
           };
-          img.onerror = reject;
-          img.src = r.result;
+          img.onerror = reject; img.src = r.result;
         };
-        r.onerror = reject;
-        r.readAsDataURL(file);
+        r.onerror = reject; r.readAsDataURL(file);
       });
     }
 
@@ -892,12 +890,10 @@
       const f = e.target.files?.[0];
       if (!f) return;
       currentPlan()[field] = await compressImage(f);
-      save();
-      render();
+      save(); render();
     }
 
     function clearShot(field) { currentPlan()[field] = ""; save(); render(); }
-
     function shotHtml(url, field, allowRemove) {
       if (!url) return `<div class="shot-empty">No image attached</div>`;
       const btn = allowRemove ? `<button type="button" class="btn btn-secondary btn-sm" style="margin-top:8px;" onclick="clearShot('${field}')">Remove</button>` : "";
@@ -912,26 +908,20 @@
     function savePlan() {
       const p = currentPlan();
       p.name = $("planName").value.trim() || "Untitled Plan";
-      p.process = $("planProcess").value;
-      p.criteria = $("planCriteria").value;
-      p.rules = $("planRules").value;
-      p.exit = $("planExit").value;
-      p.notes = $("planNotes").value;
-      save();
-      render();
+      p.process = $("planProcess").value; p.criteria = $("planCriteria").value;
+      p.rules = $("planRules").value; p.exit = $("planExit").value; p.notes = $("planNotes").value;
+      save(); render();
     }
 
     function newPlan() {
       const id = "p-" + Date.now();
       state.plans.push({
         id, name: "Untitled Plan", subtitle: "Custom playbook", dot: "dot-amber",
-        process: "", criteria: "", rules: "", exit: "", notes: "",
+        process: FULL_PROCESS, criteria: "", rules: "", exit: "", notes: "",
         checks: { process: {}, poi: {}, criteria: {} }, setupShot: "", exampleShot: ""
       });
-      state.selectedId = id;
-      state.readOnly = false;
-      save();
-      render();
+      state.selectedId = id; state.readOnly = false;
+      save(); render();
     }
 
     function saveGuardrails() {
@@ -942,8 +932,7 @@
         riskPct: Number($("sRisk").value) || 1,
         windowUtc: $("sWindow").value.trim() || "08:00-17:00"
       };
-      save();
-      render();
+      save(); render();
     }
 
     function addTrade() {
@@ -954,18 +943,14 @@
         emotion: $("tEmotion").value.trim() || "Neutral", notes: $("tNotes").value.trim()
       });
       $("tSymbol").value = ""; $("tPnl").value = ""; $("tEmotion").value = ""; $("tNotes").value = "";
-      save();
-      render();
+      save(); render();
     }
 
     function exportBackup() {
-      state.lastBackupAt = Date.now();
-      save();
+      state.lastBackupAt = Date.now(); save();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `stratagem-backup-${todayUtc()}.json`;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = `stratagem-backup-${todayUtc()}.json`; a.click();
       render();
     }
 
@@ -981,14 +966,17 @@
           save(); render();
         } catch { alert("Could not read backup."); }
       };
-      r.readAsText(f);
-      e.target.value = "";
+      r.readAsText(f); e.target.value = "";
     }
 
     function render() {
       if (!$("presetSelect").options.length) {
         $("presetSelect").innerHTML = PRESETS.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join("");
       }
+      if (!$("tzSelect").options.length) {
+        $("tzSelect").innerHTML = TIMEZONES.map(tz => `<option value="${tz.id}">${tz.label}</option>`).join("");
+      }
+      $("tzSelect").value = state.timezone || "Africa/Dar_es_Salaam";
 
       ["edge", "journal", "settings"].forEach(t => {
         $("view-" + t).classList.toggle("hidden", state.tab !== t);
@@ -1022,11 +1010,8 @@
       const p = currentPlan();
       $("planName").value = p.name || "";
       $("activeSwitch").classList.toggle("on", p.id === state.activeId);
-      $("planProcess").value = p.process || "";
-      $("planCriteria").value = p.criteria || "";
-      $("planRules").value = p.rules || "";
-      $("planExit").value = p.exit || "";
-      $("planNotes").value = p.notes || "";
+      $("planProcess").value = p.process || ""; $("planCriteria").value = p.criteria || "";
+      $("planRules").value = p.rules || ""; $("planExit").value = p.exit || ""; $("planNotes").value = p.notes || "";
 
       const proc = linesOf(p.process);
       const crit = linesOf(p.criteria);
@@ -1054,10 +1039,8 @@
       $("readNotes").textContent = p.notes || "No trading notes added.";
 
       const g = state.guardrails;
-      $("gTrades").textContent = g.maxTrades;
-      $("gLoss").textContent = "$" + g.maxLoss;
-      $("gProfit").textContent = "$" + g.maxProfit;
-      $("gRisk").textContent = g.riskPct + "%";
+      $("gTrades").textContent = g.maxTrades; $("gLoss").textContent = "$" + g.maxLoss;
+      $("gProfit").textContent = "$" + g.maxProfit; $("gRisk").textContent = g.riskPct + "%";
       $("gWindow").textContent = g.windowUtc + " (UTC)";
       $("sTrades").value = g.maxTrades; $("sLoss").value = g.maxLoss; $("sProfit").value = g.maxProfit;
       $("sRisk").value = g.riskPct; $("sWindow").value = g.windowUtc;
@@ -1084,9 +1067,12 @@
           <td>${tr.emotion}</td>
         </tr>
       `).join("") || `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No trades logged yet.</td></tr>`;
+
+      updateKillzones();
     }
 
     render();
+    setInterval(updateKillzones, 1000);
   </script>
 </body>
 </html>
