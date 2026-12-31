@@ -19,16 +19,19 @@
     button { background: var(--accent); color: #fff; border: 0; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button.secondary { background: #e4e4e7; color: #18181b; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-    .banner { background: var(--warn); border: 1px solid var(--warn-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .banner { background: var(--warn); border: 1px solid var(--warn-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .check { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
     .check input { width: auto; margin: 0; }
     .stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+    .shot-box { border: 1px dashed var(--border); border-radius: 10px; padding: 10px; background: #fafafa; }
+    .shot-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; background: #fff; margin-top: 8px; }
+    .muted { font-size: 12px; color: var(--muted); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
     .hidden { display: none; }
-    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } aside, .rail { border: 0; border-bottom: 1px solid var(--border); } }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } aside, .rail { border: 0; border-bottom: 1px solid var(--border); } }
   </style>
 </head>
 <body>
@@ -40,6 +43,7 @@
       <button class="secondary" onclick="switchTab('settings')" id="tab-settings">Guardrails Settings</button>
     </div>
     <div class="row">
+      <span class="muted" id="backupStatus">Backup: never</span>
       <button class="secondary" onclick="exportBackup()">Export JSON Backup</button>
     </div>
   </div>
@@ -54,6 +58,11 @@
     </aside>
 
     <main>
+      <div id="backupBanner" class="banner hidden">
+        <div><strong>Backup Reminder:</strong> It has been 7+ days since your last JSON backup. Export a copy so screenshots and trades stay safe.</div>
+        <button onclick="exportBackup()">Backup Now</button>
+      </div>
+
       <div id="prepBanner" class="banner hidden">
         <div><strong>Daily Prep Check-In:</strong> Confirm your active plan & session window before trading today.</div>
         <button onclick="confirmPrep()">Confirm Ready</button>
@@ -78,11 +87,25 @@
           <label>Charting Process (one step per line) <textarea id="process" rows="4"></textarea></label>
           <label>Entry Criteria (one rule per line) <textarea id="criteria" rows="4"></textarea></label>
           <label>Trade Management & Exit Rules <textarea id="rules" rows="3"></textarea></label>
+
+          <div class="grid2">
+            <div class="shot-box">
+              <strong>Setup Screenshot</strong>
+              <input type="file" accept="image/*" onchange="handleShotUpload(event, 'setupShot')" />
+              <div id="editSetupPreview"></div>
+            </div>
+            <div class="shot-box">
+              <strong>Entry Example</strong>
+              <input type="file" accept="image/*" onchange="handleShotUpload(event, 'exampleShot')" />
+              <div id="editExamplePreview"></div>
+            </div>
+          </div>
         </div>
 
         <div class="card hidden" id="checklist">
           <h3 style="margin-top:0;">Pre-Trade Checklist (Read-Only)</h3>
           <div id="checklistItems"></div>
+          <div class="grid2" id="readOnlyShots" style="margin-top:12px;"></div>
         </div>
       </section>
 
@@ -149,7 +172,8 @@
   </div>
 
   <script>
-    const KEY = "stratagem_app_v2";
+    const KEY = "stratagem_app_v3";
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
     const todayUtc = () => new Date().toISOString().slice(0, 10);
 
     const DEFAULT_STATE = {
@@ -158,6 +182,7 @@
       selectedId: "p1",
       readOnly: false,
       prepConfirmedDate: "",
+      lastBackupAt: 0,
       guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
       plans: [{
         id: "p1",
@@ -165,26 +190,67 @@
         type: "Failed Reaction LQ Sweep",
         process: "Map 4H POIs\nCheck 15m pullback/continuation\nWait for LTF model",
         criteria: "HTF bias aligned\nSweep completed\nInside killzone",
-        rules: "SL to breakeven at 1R. No revenge trades."
+        rules: "SL to breakeven at 1R. No revenge trades.",
+        setupShot: "",
+        exampleShot: ""
       }],
       trades: []
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || "null") || DEFAULT_STATE;
-    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    function save() {
+      try {
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (err) {
+        alert("Browser storage is full (likely from large screenshots). Export a JSON backup and remove an image.");
+      }
+    }
     const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
 
-    function switchTab(t) {
-      state.tab = t;
+    function compressImage(file, maxW = 1200, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleShotUpload(event, field) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const dataUrl = await compressImage(file);
+      currentPlan()[field] = dataUrl;
       save();
       render();
     }
 
-    function confirmPrep() {
-      state.prepConfirmedDate = todayUtc();
+    function clearShot(field) {
+      currentPlan()[field] = "";
       save();
       render();
     }
+
+    function shotPreviewHtml(dataUrl, field, allowRemove) {
+      if (!dataUrl) return `<div class="muted" style="margin-top:6px;">No screenshot attached.</div>`;
+      const btn = allowRemove ? `<button type="button" class="secondary" style="margin-top:6px;" onclick="clearShot('${field}')">Remove Image</button>` : "";
+      return `<img src="${dataUrl}" alt="${field}" />${btn}`;
+    }
+
+    function switchTab(t) { state.tab = t; save(); render(); }
+    function confirmPrep() { state.prepConfirmedDate = todayUtc(); save(); render(); }
 
     function savePlan() {
       const p = currentPlan();
@@ -199,7 +265,7 @@
 
     function newPlan() {
       const id = "p-" + Date.now();
-      state.plans.push({ id, name: "New Plan", type: "", process: "", criteria: "", rules: "" });
+      state.plans.push({ id, name: "New Plan", type: "", process: "", criteria: "", rules: "", setupShot: "", exampleShot: "" });
       state.selectedId = id;
       state.readOnly = false;
       save();
@@ -238,11 +304,14 @@
     }
 
     function exportBackup() {
+      state.lastBackupAt = Date.now();
+      save();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `stratagem-backup-${todayUtc()}.json`;
       a.click();
+      render();
     }
 
     function render() {
@@ -251,6 +320,11 @@
         document.getElementById("tab-" + t).className = state.tab === t ? "" : "secondary";
       });
 
+      const last = Number(state.lastBackupAt || 0);
+      const due = !last || (Date.now() - last) >= SEVEN_DAYS_MS;
+      document.getElementById("backupBanner").classList.toggle("hidden", !due);
+      document.getElementById("backupStatus").textContent = last ? `Backup: ${new Date(last).toISOString().slice(0, 10)}` : "Backup: never";
+
       document.getElementById("prepBanner").classList.toggle("hidden", state.prepConfirmedDate === todayUtc());
 
       const list = document.getElementById("planList");
@@ -258,19 +332,26 @@
       state.plans.forEach(p => {
         const div = document.createElement("div");
         div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
-        div.innerHTML = `<strong>${p.name}</strong><div style="font-size:12px;color:#52525b;">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
+        div.innerHTML = `<strong>${p.name}</strong><div class="muted">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
         div.onclick = () => { state.selectedId = p.id; save(); render(); };
         list.appendChild(div);
       });
 
       const p = currentPlan();
       name.value = p.name || ""; type.value = p.type || ""; process.value = p.process || ""; criteria.value = p.criteria || ""; rules.value = p.rules || "";
+      editSetupPreview.innerHTML = shotPreviewHtml(p.setupShot, "setupShot", true);
+      editExamplePreview.innerHTML = shotPreviewHtml(p.exampleShot, "exampleShot", true);
+
       document.getElementById("editor").classList.toggle("hidden", state.readOnly);
       document.getElementById("checklist").classList.toggle("hidden", !state.readOnly);
       document.getElementById("modeBtn").textContent = state.readOnly ? "Edit Mode" : "Read-Only Check";
       document.getElementById("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
       document.getElementById("checklistItems").innerHTML = (p.criteria || "").split("\n").filter(Boolean)
         .map(line => `<label class="check"><input type="checkbox" /><span>${line}</span></label>`).join("") || "<p>No criteria yet.</p>";
+      readOnlyShots.innerHTML = `
+        <div class="shot-box"><strong>Setup Screenshot</strong>${shotPreviewHtml(p.setupShot, "setupShot", false)}</div>
+        <div class="shot-box"><strong>Entry Example</strong>${shotPreviewHtml(p.exampleShot, "exampleShot", false)}</div>
+      `;
 
       const g = state.guardrails;
       gTrades.textContent = g.maxTrades; gLoss.textContent = "$" + g.maxLoss; gProfit.textContent = "$" + g.maxProfit; gRisk.textContent = g.riskPct + "%"; gWindow.textContent = g.windowUtc;
