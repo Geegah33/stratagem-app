@@ -3,28 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STRATAGEM — Edge Playbook</title>
+  <title>STRATAGEM — Edge, Guardrails & Journal</title>
   <style>
-    :root { --bg: #f6f7fb; --card: #fff; --text: #18181b; --muted: #52525b; --accent: #6d28d9; --border: #e4e4e7; }
+    :root { --bg: #f6f7fb; --card: #fff; --text: #18181b; --muted: #52525b; --accent: #6d28d9; --border: #e4e4e7; --warn: #fef3c7; --warn-border: #f59e0b; }
     body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .app { display: grid; grid-template-columns: 260px 1fr 280px; min-height: 100vh; }
-    aside, main, .rail { padding: 18px; border-right: 1px solid var(--border); background: var(--card); }
+    .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; background: #fff; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+    .app { display: grid; grid-template-columns: 250px 1fr 290px; min-height: calc(100vh - 58px); }
+    aside, main, .rail { padding: 18px; border-right: 1px solid var(--border); background: #fff; }
     main { background: var(--bg); }
     .rail { border-right: 0; border-left: 1px solid var(--border); }
     .plan-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #fff; }
     .plan-item.active-ui { border-color: var(--accent); background: #f5f3ff; }
     .badge { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: #ede9fe; color: var(--accent); font-weight: 600; }
     input, textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; margin-bottom: 12px; font-family: inherit; }
-    button { background: var(--accent); color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button { background: var(--accent); color: #fff; border: 0; padding: 8px 13px; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button.secondary { background: #e4e4e7; color: #18181b; }
     .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .banner { background: var(--warn); border: 1px solid var(--warn-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .check { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
     .check input { width: auto; margin: 0; }
     .stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    .hidden { display: none; }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } aside, .rail { border: 0; border-bottom: 1px solid var(--border); } }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <div class="row">
+      <strong>STRATAGEM</strong>
+      <button class="secondary" onclick="switchTab('edge')" id="tab-edge">Edge</button>
+      <button class="secondary" onclick="switchTab('journal')" id="tab-journal">Journal</button>
+      <button class="secondary" onclick="switchTab('settings')" id="tab-settings">Guardrails Settings</button>
+    </div>
+    <div class="row">
+      <button class="secondary" onclick="exportBackup()">Export JSON Backup</button>
+    </div>
+  </div>
+
   <div class="app">
     <aside>
       <div class="row" style="justify-content:space-between; margin-bottom:12px;">
@@ -35,29 +54,82 @@
     </aside>
 
     <main>
-      <div class="card">
-        <div class="row" style="justify-content:space-between;">
-          <h2 id="modeLabel" style="margin:0;">Edge Plan Builder</h2>
-          <div class="row">
-            <button class="secondary" onclick="toggleMode()" id="modeBtn">Switch to Read-Only Check</button>
-            <button class="secondary" onclick="pinActive()">Pin as Active</button>
-            <button onclick="savePlan()">Save Plan</button>
+      <div id="prepBanner" class="banner hidden">
+        <div><strong>Daily Prep Check-In:</strong> Confirm your active plan & session window before trading today.</div>
+        <button onclick="confirmPrep()">Confirm Ready</button>
+      </div>
+
+      <!-- EDGE TAB -->
+      <section id="view-edge">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <h2 id="modeLabel" style="margin:0;">Edge Plan Builder</h2>
+            <div class="row">
+              <button class="secondary" onclick="toggleMode()" id="modeBtn">Read-Only Check</button>
+              <button class="secondary" onclick="pinActive()">Pin Active</button>
+              <button onclick="savePlan()">Save Plan</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="card" id="editor">
-        <label>Plan Name <input id="name" placeholder="e.g. A+ Setup Checklist" /></label>
-        <label>Plan Type <input id="type" placeholder="e.g. Liquidity Sweep + Shift" /></label>
-        <label>Charting Process (one step per line) <textarea id="process" rows="4"></textarea></label>
-        <label>Non-Negotiable Entry Criteria (one rule per line) <textarea id="criteria" rows="4"></textarea></label>
-        <label>Trade Management & Exit Rules <textarea id="rules" rows="3"></textarea></label>
-      </div>
+        <div class="card" id="editor">
+          <label>Plan Name <input id="name" /></label>
+          <label>Plan Type <input id="type" /></label>
+          <label>Charting Process (one step per line) <textarea id="process" rows="4"></textarea></label>
+          <label>Entry Criteria (one rule per line) <textarea id="criteria" rows="4"></textarea></label>
+          <label>Trade Management & Exit Rules <textarea id="rules" rows="3"></textarea></label>
+        </div>
 
-      <div class="card" id="checklist" style="display:none;">
-        <h3 style="margin-top:0;">Pre-Trade Checklist (Read-Only)</h3>
-        <div id="checklistItems"></div>
-      </div>
+        <div class="card hidden" id="checklist">
+          <h3 style="margin-top:0;">Pre-Trade Checklist (Read-Only)</h3>
+          <div id="checklistItems"></div>
+        </div>
+      </section>
+
+      <!-- JOURNAL TAB -->
+      <section id="view-journal" class="hidden">
+        <div class="card">
+          <h2 style="margin-top:0;">Log Trade (Auto-Tagged to Active Plan)</h2>
+          <div class="grid2">
+            <label>Symbol <input id="tSymbol" placeholder="EURUSD" /></label>
+            <label>Net P&L ($) <input id="tPnl" type="number" step="0.01" placeholder="-150" /></label>
+          </div>
+          <div class="grid2">
+            <label>Emotion Tag <input id="tEmotion" placeholder="Calm / Impatient / Revenge" /></label>
+            <label>Followed Plan?
+              <select id="tCompliant">
+                <option value="true">Yes (Compliant)</option>
+                <option value="false">No (Rule Break)</option>
+              </select>
+            </label>
+          </div>
+          <label>Notes <input id="tNotes" placeholder="What happened?" /></label>
+          <button onclick="addTrade()">Save Trade</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Trade History</h3>
+          <table>
+            <thead><tr><th>Date</th><th>Symbol</th><th>Plan</th><th>P&L</th><th>Compliant</th><th>Emotion</th></tr></thead>
+            <tbody id="tradeRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="view-settings" class="hidden">
+        <div class="card">
+          <h2 style="margin-top:0;">Universal Guardrails (Applies to All Plans)</h2>
+          <div class="grid2">
+            <label>Max trades / day <input id="sTrades" type="number" min="1" /></label>
+            <label>Max daily loss ($) <input id="sLoss" type="number" min="0" /></label>
+            <label>Max daily profit ($) <input id="sProfit" type="number" min="0" /></label>
+            <label>Risk / trade (%) <input id="sRisk" type="number" step="0.1" min="0.1" /></label>
+          </div>
+          <label>Trading Window (UTC) <input id="sWindow" placeholder="08:00-17:00" /></label>
+          <button onclick="saveGuardrails()">Save Guardrails</button>
+        </div>
+      </section>
     </main>
 
     <div class="rail">
@@ -66,63 +138,52 @@
       <div class="stat"><span>Max daily loss</span><strong id="gLoss">$300</strong></div>
       <div class="stat"><span>Max daily profit</span><strong id="gProfit">$100</strong></div>
       <div class="stat"><span>Risk / trade</span><strong id="gRisk">1%</strong></div>
-      <div class="stat"><span>Window (UTC)</span><strong id="gWindow">08:00–17:00</strong></div>
-      <p style="font-size:12px; color:var(--muted);">Phase 1 defaults. Later we'll sync these from Settings → Trading Preferences.</p>
+      <div class="stat"><span>Window (UTC)</span><strong id="gWindow">08:00-17:00</strong></div>
+
+      <h3 style="margin-top:20px;">Active Plan Stats</h3>
+      <div class="stat"><span>Trades</span><strong id="stCount">0</strong></div>
+      <div class="stat"><span>Win rate</span><strong id="stWin">0%</strong></div>
+      <div class="stat"><span>Net P&L</span><strong id="stPnl">$0.00</strong></div>
+      <div class="stat"><span>Compliance</span><strong id="stComp">0%</strong></div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "stratagem_plans_v1";
-    const PRESETS = [
-      {
-        id: "preset-1",
+    const KEY = "stratagem_app_v2";
+    const todayUtc = () => new Date().toISOString().slice(0, 10);
+
+    const DEFAULT_STATE = {
+      tab: "edge",
+      activeId: "p1",
+      selectedId: "p1",
+      readOnly: false,
+      prepConfirmedDate: "",
+      guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
+      plans: [{
+        id: "p1",
         name: "Market Mechanics Plan",
         type: "Failed Reaction LQ Sweep",
-        process: "Map 4H POIs\nCheck 15m continuation or pullback\nWait for LTF entry model",
-        criteria: "HTF bias aligned\nLiquidity sweep completed\nInside killzone",
-        rules: "Move SL to breakeven at 1R. No revenge trades."
-      }
-    ];
-
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-      activeId: "preset-1",
-      selectedId: "preset-1",
-      readOnly: false,
-      plans: PRESETS
+        process: "Map 4H POIs\nCheck 15m pullback/continuation\nWait for LTF model",
+        criteria: "HTF bias aligned\nSweep completed\nInside killzone",
+        rules: "SL to breakeven at 1R. No revenge trades."
+      }],
+      trades: []
     };
 
-    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-    function currentPlan() { return state.plans.find(p => p.id === state.selectedId) || state.plans[0]; }
+    let state = JSON.parse(localStorage.getItem(KEY) || "null") || DEFAULT_STATE;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
 
-    function render() {
-      const list = document.getElementById("planList");
-      list.innerHTML = "";
-      state.plans.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
-        div.innerHTML = `<div><strong>${p.name}</strong></div><div style="font-size:12px;color:#52525b;">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
-        div.onclick = () => { state.selectedId = p.id; loadForm(); render(); };
-        list.appendChild(div);
-      });
-      loadForm();
-      document.getElementById("editor").style.display = state.readOnly ? "none" : "block";
-      document.getElementById("checklist").style.display = state.readOnly ? "block" : "none";
-      document.getElementById("modeBtn").textContent = state.readOnly ? "Switch to Edit" : "Switch to Read-Only Check";
-      document.getElementById("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
+    function switchTab(t) {
+      state.tab = t;
+      save();
+      render();
     }
 
-    function loadForm() {
-      const p = currentPlan();
-      if (!p) return;
-      name.value = p.name || "";
-      type.value = p.type || "";
-      process.value = p.process || "";
-      criteria.value = p.criteria || "";
-      rules.value = p.rules || "";
-
-      const box = document.getElementById("checklistItems");
-      const lines = (p.criteria || "").split("\n").filter(Boolean);
-      box.innerHTML = lines.map(l => `<label class="check"><input type="checkbox" /><span>${l}</span></label>`).join("") || "<p>No entry criteria yet.</p>";
+    function confirmPrep() {
+      state.prepConfirmedDate = todayUtc();
+      save();
+      render();
     }
 
     function savePlan() {
@@ -132,29 +193,105 @@
       p.process = process.value;
       p.criteria = criteria.value;
       p.rules = rules.value;
-      persist();
+      save();
       render();
     }
 
     function newPlan() {
-      const id = "plan-" + Date.now();
-      state.plans.push({ id, name: "New Trade Plan", type: "", process: "", criteria: "", rules: "" });
+      const id = "p-" + Date.now();
+      state.plans.push({ id, name: "New Plan", type: "", process: "", criteria: "", rules: "" });
       state.selectedId = id;
       state.readOnly = false;
-      persist();
+      save();
       render();
     }
 
-    function pinActive() {
-      state.activeId = currentPlan().id;
-      persist();
+    function pinActive() { state.activeId = currentPlan().id; save(); render(); }
+    function toggleMode() { state.readOnly = !state.readOnly; save(); render(); }
+
+    function saveGuardrails() {
+      state.guardrails = {
+        maxTrades: Number(sTrades.value) || 5,
+        maxLoss: Number(sLoss.value) || 300,
+        maxProfit: Number(sProfit.value) || 100,
+        riskPct: Number(sRisk.value) || 1,
+        windowUtc: sWindow.value.trim() || "08:00-17:00"
+      };
+      save();
       render();
     }
 
-    function toggleMode() {
-      state.readOnly = !state.readOnly;
-      persist();
+    function addTrade() {
+      const pnl = Number(tPnl.value) || 0;
+      state.trades.unshift({
+        date: todayUtc(),
+        symbol: (tSymbol.value || "ASSET").toUpperCase(),
+        planId: state.activeId,
+        pnl,
+        compliant: tCompliant.value === "true",
+        emotion: tEmotion.value.trim() || "Neutral",
+        notes: tNotes.value.trim()
+      });
+      tSymbol.value = ""; tPnl.value = ""; tEmotion.value = ""; tNotes.value = "";
+      save();
       render();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `stratagem-backup-${todayUtc()}.json`;
+      a.click();
+    }
+
+    function render() {
+      ["edge", "journal", "settings"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", state.tab !== t);
+        document.getElementById("tab-" + t).className = state.tab === t ? "" : "secondary";
+      });
+
+      document.getElementById("prepBanner").classList.toggle("hidden", state.prepConfirmedDate === todayUtc());
+
+      const list = document.getElementById("planList");
+      list.innerHTML = "";
+      state.plans.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
+        div.innerHTML = `<strong>${p.name}</strong><div style="font-size:12px;color:#52525b;">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
+        div.onclick = () => { state.selectedId = p.id; save(); render(); };
+        list.appendChild(div);
+      });
+
+      const p = currentPlan();
+      name.value = p.name || ""; type.value = p.type || ""; process.value = p.process || ""; criteria.value = p.criteria || ""; rules.value = p.rules || "";
+      document.getElementById("editor").classList.toggle("hidden", state.readOnly);
+      document.getElementById("checklist").classList.toggle("hidden", !state.readOnly);
+      document.getElementById("modeBtn").textContent = state.readOnly ? "Edit Mode" : "Read-Only Check";
+      document.getElementById("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
+      document.getElementById("checklistItems").innerHTML = (p.criteria || "").split("\n").filter(Boolean)
+        .map(line => `<label class="check"><input type="checkbox" /><span>${line}</span></label>`).join("") || "<p>No criteria yet.</p>";
+
+      const g = state.guardrails;
+      gTrades.textContent = g.maxTrades; gLoss.textContent = "$" + g.maxLoss; gProfit.textContent = "$" + g.maxProfit; gRisk.textContent = g.riskPct + "%"; gWindow.textContent = g.windowUtc;
+      sTrades.value = g.maxTrades; sLoss.value = g.maxLoss; sProfit.value = g.maxProfit; sRisk.value = g.riskPct; sWindow.value = g.windowUtc;
+
+      const activeTrades = state.trades.filter(tr => tr.planId === state.activeId);
+      const wins = activeTrades.filter(tr => tr.pnl > 0).length;
+      const comp = activeTrades.filter(tr => tr.compliant).length;
+      const pnlSum = activeTrades.reduce((acc, tr) => acc + tr.pnl, 0);
+      stCount.textContent = activeTrades.length;
+      stWin.textContent = activeTrades.length ? Math.round((wins / activeTrades.length) * 100) + "%" : "0%";
+      stPnl.textContent = (pnlSum >= 0 ? "$" : "-$") + Math.abs(pnlSum).toFixed(2);
+      stComp.textContent = activeTrades.length ? Math.round((comp / activeTrades.length) * 100) + "%" : "0%";
+
+      const planMap = Object.fromEntries(state.plans.map(pl => [pl.id, pl.name]));
+      tradeRows.innerHTML = state.trades.map(tr => `
+        <tr>
+          <td>${tr.date}</td><td>${tr.symbol}</td><td>${planMap[tr.planId] || "Active"}</td>
+          <td>${tr.pnl >= 0 ? "$" : "-$"}${Math.abs(tr.pnl).toFixed(2)}</td>
+          <td>${tr.compliant ? "Yes" : "No"}</td><td>${tr.emotion}</td>
+        </tr>`).join("") || `<tr><td colspan="6">No trades logged yet.</td></tr>`;
     }
 
     render();
