@@ -1114,4 +1114,177 @@
       p.name = $("planName").value.trim() || "Untitled Plan";
       p.process = $("planProcess").value; p.criteria = $("planCriteria").value;
       p.rules = $("planRules").value; p.exit = $("planExit").value; p.notes = $("planNotes").value;
-      save
+      save(); render();
+    }
+
+    function newPlan() {
+      const id = "p-" + Date.now();
+      state.plans.push({
+        id, name: "Untitled Plan", subtitle: "Custom playbook", dot: "dot-amber",
+        process: FULL_PROCESS, criteria: "", rules: "", exit: "", notes: "",
+        checks: { process: {}, poi: {}, criteria: {} }, setupShot: "", exampleShot: ""
+      });
+      state.selectedId = id; state.readOnly = false;
+      save(); render();
+    }
+
+    function saveGuardrails() {
+      state.guardrails = {
+        maxTrades: Number($("sTrades").value) || 5,
+        maxLoss: Number($("sLoss").value) || 300,
+        maxProfit: Number($("sProfit").value) || 100,
+        riskPct: Number($("sRisk").value) || 1,
+        windowUtc: $("sWindow").value.trim() || "08:00-17:00"
+      };
+      save(); render();
+    }
+
+    function addTrade() {
+      const pnl = Number($("tPnl").value) || 0;
+      state.trades.unshift({
+        date: todayUtc(), symbol: ($("tSymbol").value || "ASSET").toUpperCase(),
+        planId: state.activeId, pnl, compliant: $("tCompliant").value === "true",
+        emotion: $("tEmotion").value.trim() || "Neutral", notes: $("tNotes").value.trim()
+      });
+      $("tSymbol").value = ""; $("tPnl").value = ""; $("tEmotion").value = ""; $("tNotes").value = "";
+      save(); render();
+    }
+
+    function exportBackup() {
+      state.lastBackupAt = Date.now(); save();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = `stratagem-backup-${todayUtc()}.json`; a.click();
+      render();
+    }
+
+    function restoreBackup(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (!Array.isArray(parsed.plans) || !Array.isArray(parsed.trades)) return alert("Invalid backup.");
+          state = {
+            ...DEFAULT_STATE,
+            ...parsed,
+            theme: parsed.theme === "night" ? "night" : "day",
+            guardrails: { ...DEFAULT_STATE.guardrails, ...(parsed.guardrails || {}) }
+          };
+          applyTheme();
+          save(); render();
+        } catch { alert("Could not read backup."); }
+      };
+      r.readAsText(f); e.target.value = "";
+    }
+
+    function render() {
+      applyTheme();
+      if (!$("presetSelect").options.length) {
+        $("presetSelect").innerHTML = PRESETS.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join("");
+      }
+      if (!$("tzSelect").options.length) {
+        $("tzSelect").innerHTML = TIMEZONES.map(tz => `<option value="${tz.id}">${tz.label}</option>`).join("");
+      }
+      $("tzSelect").value = state.timezone || "Africa/Dar_es_Salaam";
+
+      ["strategy", "trading", "journal", "guardrails", "settings"].forEach(t => {
+        $("view-" + t).classList.toggle("hidden", state.tab !== t);
+        $("tab-" + t).classList.toggle("active", state.tab === t);
+      });
+
+      const last = Number(state.lastBackupAt || 0);
+      const due = !last || (Date.now() - last) >= SEVEN_DAYS_MS;
+      $("backupBanner").classList.toggle("hidden", !due);
+      $("backupDot").classList.toggle("warn", due);
+      $("backupStatus").textContent = last ? `Backup ${new Date(last).toISOString().slice(0, 10)}` : "No backup";
+      $("prepBanner").classList.toggle("hidden", state.prepConfirmedDate === todayUtc());
+
+      $("myPlanList").innerHTML = "";
+      state.plans.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
+        const pill = p.id === state.activeId ? `<span class="badge badge-active">Active</span>` : "";
+        div.innerHTML = `<div class="plan-title"><span><span class="${p.dot || "dot-amber"}"></span>${p.name}</span>${pill}</div><div class="plan-sub">${p.subtitle || "Custom playbook"}</div>`;
+        div.onclick = () => { state.selectedId = p.id; save(); render(); };
+        $("myPlanList").appendChild(div);
+      });
+
+      $("presetList").innerHTML = PRESETS.map(pr => `
+        <div class="plan-item" onclick="$('presetSelect').value='${pr.id}';clonePreset();">
+          <div class="plan-title"><span><span class="${pr.dot}"></span>${pr.name}</span></div>
+          <div class="plan-sub">${pr.subtitle}</div>
+        </div>
+      `).join("");
+
+      const p = currentPlan();
+      $("planName").value = p.name || "";
+      $("activeSwitch").classList.toggle("on", p.id === state.activeId);
+      $("planProcess").value = p.process || ""; $("planCriteria").value = p.criteria || "";
+      $("planRules").value = p.rules || ""; $("planExit").value = p.exit || ""; $("planNotes").value = p.notes || "";
+
+      const proc = linesOf(p.process);
+      const crit = linesOf(p.criteria);
+
+      $("editProcessSteps").innerHTML = renderChecks(proc, "process", p, true);
+      $("editPoiChecks").innerHTML = renderChecks(POI_ITEMS, "poi", p, false);
+      $("editCriteriaChecks").innerHTML = renderChecks(crit, "criteria", p, false);
+
+      $("editSetupPreview").innerHTML = shotHtml(p.setupShot, "setupShot", true);
+      $("editExamplePreview").innerHTML = shotHtml(p.exampleShot, "exampleShot", true);
+
+      $("editor").classList.toggle("hidden", state.readOnly);
+      $("checklist").classList.toggle("hidden", !state.readOnly);
+      $("modeBtn").textContent = state.readOnly ? "Edit Plan" : "Read-Only Check";
+
+      $("readProcessSteps").innerHTML = renderChecks(proc, "process", p, true);
+      $("readPoiChecks").innerHTML = renderChecks(POI_ITEMS, "poi", p, false);
+      $("checklistItems").innerHTML = renderChecks(crit, "criteria", p, false);
+      $("readOnlyShots").innerHTML = `
+        <div class="shot-box"><div class="shot-label">Setup screenshot</div>${shotHtml(p.setupShot, "setupShot", false)}</div>
+        <div class="shot-box"><div class="shot-label">Entry examples</div>${shotHtml(p.exampleShot, "exampleShot", false)}</div>
+      `;
+      $("readRules").textContent = p.rules || "No trade management rules set.";
+      $("readExit").textContent = p.exit || "No exit criteria set.";
+      $("readNotes").textContent = p.notes || "No trading notes added.";
+
+      const g = state.guardrails;
+      $("gTrades").textContent = g.maxTrades; $("gLoss").textContent = "$" + g.maxLoss;
+      $("gProfit").textContent = "$" + g.maxProfit; $("gRisk").textContent = g.riskPct + "%";
+      $("gWindow").textContent = g.windowUtc + " (UTC)";
+      $("tradingWindowUtc").textContent = g.windowUtc + " (UTC)";
+      $("sTrades").value = g.maxTrades; $("sLoss").value = g.maxLoss; $("sProfit").value = g.maxProfit;
+      $("sRisk").value = g.riskPct; $("sWindow").value = g.windowUtc;
+
+      const activeTrades = state.trades.filter(tr => tr.planId === state.activeId);
+      const wins = activeTrades.filter(tr => tr.pnl > 0).length;
+      const comp = activeTrades.filter(tr => tr.compliant).length;
+      const pnlSum = activeTrades.reduce((acc, tr) => acc + (Number(tr.pnl) || 0), 0);
+
+      $("stCount").textContent = activeTrades.length;
+      $("stWin").textContent = activeTrades.length ? Math.round((wins / activeTrades.length) * 100) + "%" : "0%";
+      $("stPnl").textContent = (pnlSum >= 0 ? "$" : "-$") + Math.abs(pnlSum).toFixed(2);
+      $("stPnl").style.color = pnlSum > 0 ? "var(--green)" : pnlSum < 0 ? "var(--red)" : "var(--text)";
+      $("stComp").textContent = activeTrades.length ? Math.round((comp / activeTrades.length) * 100) + "%" : "0%";
+
+      const planMap = Object.fromEntries(state.plans.map(pl => [pl.id, pl.name]));
+      $("tradeRows").innerHTML = state.trades.map(tr => `
+        <tr>
+          <td class="tabular">${tr.date}</td>
+          <td style="font-weight:600;color:var(--text);">${tr.symbol}</td>
+          <td>${planMap[tr.planId] || "Active"}</td>
+          <td class="tabular ${tr.pnl >= 0 ? "pnl-pos" : "pnl-neg"}">${tr.pnl >= 0 ? "+" : "-"}$${Math.abs(tr.pnl).toFixed(2)}</td>
+          <td>${tr.compliant ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-red">Break</span>'}</td>
+          <td>${tr.emotion}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No trades logged yet.</td></tr>`;
+
+      updateKillzones();
+    }
+
+    render();
+    setInterval(updateKillzones, 1000);
+  </script>
+</body>
+</html>
