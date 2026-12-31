@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRATAGEM — Edge Playbook</title>
+  <style>
+    :root { --bg: #f6f7fb; --card: #fff; --text: #18181b; --muted: #52525b; --accent: #6d28d9; --border: #e4e4e7; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .app { display: grid; grid-template-columns: 260px 1fr 280px; min-height: 100vh; }
+    aside, main, .rail { padding: 18px; border-right: 1px solid var(--border); background: var(--card); }
+    main { background: var(--bg); }
+    .rail { border-right: 0; border-left: 1px solid var(--border); }
+    .plan-item { padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #fff; }
+    .plan-item.active-ui { border-color: var(--accent); background: #f5f3ff; }
+    .badge { font-size: 11px; padding: 2px 6px; border-radius: 999px; background: #ede9fe; color: var(--accent); font-weight: 600; }
+    input, textarea, select { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-top: 4px; margin-bottom: 12px; font-family: inherit; }
+    button { background: var(--accent); color: #fff; border: 0; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #e4e4e7; color: #18181b; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .check { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .check input { width: auto; margin: 0; }
+    .stat { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="row" style="justify-content:space-between; margin-bottom:12px;">
+        <strong>My Plans</strong>
+        <button class="secondary" onclick="newPlan()">+ New</button>
+      </div>
+      <div id="planList"></div>
+    </aside>
+
+    <main>
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h2 id="modeLabel" style="margin:0;">Edge Plan Builder</h2>
+          <div class="row">
+            <button class="secondary" onclick="toggleMode()" id="modeBtn">Switch to Read-Only Check</button>
+            <button class="secondary" onclick="pinActive()">Pin as Active</button>
+            <button onclick="savePlan()">Save Plan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="editor">
+        <label>Plan Name <input id="name" placeholder="e.g. A+ Setup Checklist" /></label>
+        <label>Plan Type <input id="type" placeholder="e.g. Liquidity Sweep + Shift" /></label>
+        <label>Charting Process (one step per line) <textarea id="process" rows="4"></textarea></label>
+        <label>Non-Negotiable Entry Criteria (one rule per line) <textarea id="criteria" rows="4"></textarea></label>
+        <label>Trade Management & Exit Rules <textarea id="rules" rows="3"></textarea></label>
+      </div>
+
+      <div class="card" id="checklist" style="display:none;">
+        <h3 style="margin-top:0;">Pre-Trade Checklist (Read-Only)</h3>
+        <div id="checklistItems"></div>
+      </div>
+    </main>
+
+    <div class="rail">
+      <h3 style="margin-top:0;">Universal Guardrails</h3>
+      <div class="stat"><span>Max trades / day</span><strong id="gTrades">5</strong></div>
+      <div class="stat"><span>Max daily loss</span><strong id="gLoss">$300</strong></div>
+      <div class="stat"><span>Max daily profit</span><strong id="gProfit">$100</strong></div>
+      <div class="stat"><span>Risk / trade</span><strong id="gRisk">1%</strong></div>
+      <div class="stat"><span>Window (UTC)</span><strong id="gWindow">08:00–17:00</strong></div>
+      <p style="font-size:12px; color:var(--muted);">Phase 1 defaults. Later we'll sync these from Settings → Trading Preferences.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "stratagem_plans_v1";
+    const PRESETS = [
+      {
+        id: "preset-1",
+        name: "Market Mechanics Plan",
+        type: "Failed Reaction LQ Sweep",
+        process: "Map 4H POIs\nCheck 15m continuation or pullback\nWait for LTF entry model",
+        criteria: "HTF bias aligned\nLiquidity sweep completed\nInside killzone",
+        rules: "Move SL to breakeven at 1R. No revenge trades."
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+      activeId: "preset-1",
+      selectedId: "preset-1",
+      readOnly: false,
+      plans: PRESETS
+    };
+
+    function persist() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function currentPlan() { return state.plans.find(p => p.id === state.selectedId) || state.plans[0]; }
+
+    function render() {
+      const list = document.getElementById("planList");
+      list.innerHTML = "";
+      state.plans.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
+        div.innerHTML = `<div><strong>${p.name}</strong></div><div style="font-size:12px;color:#52525b;">${p.type || "Custom"} ${p.id === state.activeId ? '<span class="badge">Active</span>' : ""}</div>`;
+        div.onclick = () => { state.selectedId = p.id; loadForm(); render(); };
+        list.appendChild(div);
+      });
+      loadForm();
+      document.getElementById("editor").style.display = state.readOnly ? "none" : "block";
+      document.getElementById("checklist").style.display = state.readOnly ? "block" : "none";
+      document.getElementById("modeBtn").textContent = state.readOnly ? "Switch to Edit" : "Switch to Read-Only Check";
+      document.getElementById("modeLabel").textContent = state.readOnly ? "Daily Review Mode" : "Edge Plan Builder";
+    }
+
+    function loadForm() {
+      const p = currentPlan();
+      if (!p) return;
+      name.value = p.name || "";
+      type.value = p.type || "";
+      process.value = p.process || "";
+      criteria.value = p.criteria || "";
+      rules.value = p.rules || "";
+
+      const box = document.getElementById("checklistItems");
+      const lines = (p.criteria || "").split("\n").filter(Boolean);
+      box.innerHTML = lines.map(l => `<label class="check"><input type="checkbox" /><span>${l}</span></label>`).join("") || "<p>No entry criteria yet.</p>";
+    }
+
+    function savePlan() {
+      const p = currentPlan();
+      p.name = name.value.trim() || "Untitled Plan";
+      p.type = type.value.trim();
+      p.process = process.value;
+      p.criteria = criteria.value;
+      p.rules = rules.value;
+      persist();
+      render();
+    }
+
+    function newPlan() {
+      const id = "plan-" + Date.now();
+      state.plans.push({ id, name: "New Trade Plan", type: "", process: "", criteria: "", rules: "" });
+      state.selectedId = id;
+      state.readOnly = false;
+      persist();
+      render();
+    }
+
+    function pinActive() {
+      state.activeId = currentPlan().id;
+      persist();
+      render();
+    }
+
+    function toggleMode() {
+      state.readOnly = !state.readOnly;
+      persist();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
