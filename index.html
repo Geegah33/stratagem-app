@@ -161,6 +161,10 @@
       min-height: calc(100vh - 58px);
     }
 
+    .app.trading-wide {
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+
     aside, .rail { background: var(--surface); padding: 18px 16px; overflow-y: auto; }
     aside { border-right: 1px solid var(--border); }
     .rail { border-left: 1px solid var(--border); background: var(--bg); }
@@ -183,6 +187,7 @@
     .preset-row select { margin: 0; padding: 6px 8px; font-size: 12px; }
 
     .plan-item {
+      position: relative;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid transparent;
@@ -192,9 +197,32 @@
     .plan-item:hover { background: var(--surface-subtle); }
     .plan-item.active-ui { background: var(--accent-soft); border-color: var(--accent-border); }
     .plan-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13.5px; font-weight: 600; }
+    .plan-title-left { display: flex; align-items: center; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .plan-title-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .plan-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .dot-red { width: 6px; height: 6px; border-radius: 999px; background: #ef4444; display: inline-block; margin-right: 6px; }
-    .dot-amber { width: 6px; height: 6px; border-radius: 999px; background: #f59e0b; display: inline-block; margin-right: 6px; }
+
+    .del-btn {
+      opacity: 0;
+      pointer-events: none;
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1;
+      transition: opacity 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+    .plan-item:hover .del-btn,
+    .plan-item:focus-within .del-btn {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .del-btn:hover { background: var(--red-soft); color: var(--red); }
+
+    .dot-red { width: 6px; height: 6px; border-radius: 999px; background: #ef4444; display: inline-block; margin-right: 6px; flex-shrink: 0; }
+    .dot-amber { width: 6px; height: 6px; border-radius: 999px; background: #f59e0b; display: inline-block; margin-right: 6px; flex-shrink: 0; }
 
     .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
     .badge-active { background: var(--accent); color: #fff; }
@@ -291,21 +319,20 @@
     .shot-box img { width: 100%; max-height: 220px; object-fit: contain; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); display: block; }
     .shot-empty { height: 132px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); display: grid; place-items: center; color: var(--text-muted); font-size: 12.5px; }
 
-    /* Right Rail & Trading Tab Scrubber */
+    /* Right Rail & Killzone Scrubbers */
     .rail-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; }
     .rail-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
     .rail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .rail-num { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
     .rail-cap { font-size: 11px; color: var(--text-muted); }
 
-    .kz-select { margin: 0 0 10px; padding: 6px 8px; font-size: 12px; max-width: 360px; }
-    .kz-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 8px; gap: 8px; }
+    .kz-select { margin: 0; padding: 5px 8px; font-size: 12px; width: auto; min-width: 210px; }
+    .kz-meta { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; gap: 8px; }
     .kz-status { font-weight: 600; color: var(--accent); }
-    .kz-sublabel { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 8px 0 4px; }
-    .kz-track-wrap { position: relative; padding: 2px 0 4px; }
+    .kz-track-wrap { position: relative; padding: 2px 0 3px; }
     .kz-track {
       position: relative;
-      height: 22px;
+      height: 16px;
       border-radius: 999px;
       background: var(--track-bg);
       border: 1px solid var(--border);
@@ -340,38 +367,87 @@
       z-index: 3;
       pointer-events: none;
     }
-    .kz-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 4px; }
-    .kz-overlap-note {
-      margin-top: 7px;
-      padding: 6px 9px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      background: var(--red-soft);
-      border: 1px solid rgba(248, 113, 113, 0.35);
-      color: var(--red);
-      font-weight: 600;
-    }
-    .kz-list { margin-top: 10px; display: grid; gap: 5px; }
+    .kz-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 3px; }
+    .kz-list { margin-top: 8px; display: grid; gap: 4px; }
     .kz-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 12px;
-      padding: 6px 10px;
+      font-size: 11.5px;
+      padding: 5px 8px;
       border-radius: 7px;
       background: var(--surface-subtle);
       border: 1px solid transparent;
     }
     .kz-row.active-kz { border-color: var(--accent-border); background: var(--accent-soft); font-weight: 600; }
     .kz-alert {
-      margin-top: 8px;
-      padding: 7px 9px;
+      margin-top: 7px;
+      padding: 6px 9px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       background: var(--amber-soft);
       border: 1px solid var(--amber-border);
       color: var(--amber);
       font-weight: 500;
+    }
+
+    /* Compact Trading Strip above Chart */
+    .trading-strip {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+    .trading-strip-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .trading-strip-bars {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .strip-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .chart-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chart-toolbar input, .chart-toolbar select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .chart-frame {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+      height: calc(100vh - 285px);
+      min-height: 460px;
+    }
+    .chart-frame iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
     }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
@@ -384,10 +460,10 @@
     .hidden { display: none !important; }
 
     @media (max-width: 1060px) {
-      .app { grid-template-columns: 1fr; }
+      .app, .app.trading-wide { grid-template-columns: 1fr; }
       aside, .rail { border: 0; border-bottom: 1px solid var(--border); }
       main { padding: 18px 16px; }
-      .grid2 { grid-template-columns: 1fr; }
+      .grid2, .trading-strip-bars { grid-template-columns: 1fr; }
       .topbar { height: auto; padding: 10px 16px; flex-wrap: wrap; }
     }
   </style>
@@ -413,7 +489,7 @@
     </div>
   </header>
 
-  <div class="app">
+  <div class="app" id="appShell">
     <aside>
       <div class="section-kicker">
         <span>My Plans</span>
@@ -552,40 +628,49 @@
       </section>
 
       <section id="view-trading" class="hidden">
-        <div class="doc-header">
-          <h1 style="margin:0;font-size:20px;">Trading Window &amp; Killzones</h1>
-          <button type="button" class="btn btn-secondary btn-sm" onclick="togglePing()" id="pingBtn">Ping: On</button>
+        <div class="trading-strip">
+          <div class="trading-strip-top">
+            <div class="row">
+              <span class="kz-status" id="stripStatus">Checking...</span>
+              <span class="muted tabular" id="stripOverlap"></span>
+            </div>
+            <div class="row">
+              <select class="kz-select" id="tzSelectTrading" aria-label="Timezone" onchange="setTimezone(this.value)"></select>
+              <span class="tabular muted" id="stripClock">--:--:--</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="togglePing()" id="stripPingBtn">Ping: On</button>
+            </div>
+          </div>
+          <div class="trading-strip-bars">
+            <div>
+              <div class="strip-label"><span>ICT Killzones</span><span class="tabular" id="stripWindow">08:00-17:00 UTC</span></div>
+              <div class="kz-track-wrap"><div class="kz-track" id="stripKzTrack"></div></div>
+            </div>
+            <div>
+              <div class="strip-label"><span>Sessions &amp; Overlap</span><span class="tabular" id="stripWindowLocal"></span></div>
+              <div class="kz-track-wrap"><div class="kz-track" id="stripSessTrack"></div></div>
+            </div>
+          </div>
+          <div class="kz-alert hidden" id="stripAlert"></div>
         </div>
 
-        <div class="card">
-          <label class="field" style="margin-bottom:10px;">Location Timezone
-            <select class="kz-select" id="tzSelect" aria-label="Location Timezone" onchange="setTimezone(this.value)"></select>
-          </label>
-          <div class="kz-meta">
-            <span class="kz-status" id="kzStatus">Checking...</span>
-            <span class="tabular muted" id="kzClock">--:--:--</span>
+        <div class="chart-toolbar">
+          <div class="row">
+            <input type="text" id="chartSymbol" value="OANDA:EURUSD" placeholder="e.g. OANDA:EURUSD" onchange="loadChart()" />
+            <select id="chartInterval" onchange="loadChart()">
+              <option value="1">1m</option>
+              <option value="5">5m</option>
+              <option value="15" selected>15m</option>
+              <option value="60">1H</option>
+              <option value="240">4H</option>
+              <option value="D">1D</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="loadChart()">Load Chart</button>
           </div>
-
-          <div class="kz-sublabel">ICT Killzones</div>
-          <div class="kz-track-wrap">
-            <div class="kz-track" id="kzTrack"></div>
-          </div>
-
-          <div class="kz-sublabel">Sessions (Overlap Shown)</div>
-          <div class="kz-track-wrap">
-            <div class="kz-track" id="sessTrack"></div>
-            <div class="kz-ticks"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
-          </div>
-
-          <div class="kz-overlap-note hidden" id="kzOverlapNote"></div>
-          <div class="kz-list" id="kzList"></div>
-          <div class="kz-alert hidden" id="kzAlert"></div>
+          <span class="muted tabular" id="chartActivePlanLabel"></span>
         </div>
 
-        <div class="card">
-          <div class="block-heading">Active Trading Window</div>
-          <div class="rail-num tabular" id="tradingWindowUtc">08:00 - 17:00 (UTC)</div>
-          <div class="muted tabular" id="tradingWindowLocal" style="margin-top:4px;"></div>
+        <div class="chart-frame">
+          <iframe id="tvFrame" title="Live Chart" allowfullscreen></iframe>
         </div>
       </section>
 
@@ -644,7 +729,7 @@
       </section>
     </main>
 
-    <div class="rail">
+    <div class="rail" id="rightRail">
       <div class="rail-card">
         <p class="rail-title">Plan Stats</p>
         <div class="rail-grid">
@@ -663,6 +748,24 @@
           <div><div class="rail-num tabular" id="gProfit">$100</div><div class="rail-cap">Max daily profit</div></div>
           <div><div class="rail-num tabular" id="gRisk">1%</div><div class="rail-cap">Risk per trade</div></div>
         </div>
+      </div>
+
+      <div class="rail-card" id="killzoneWidget">
+        <p class="rail-title">
+          <span>ICT Killzones</span>
+          <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;font-size:11px;" onclick="togglePing()" id="pingBtn">Ping: On</button>
+        </p>
+        <select class="kz-select" style="width:100%;min-width:0;margin-bottom:8px;" id="tzSelectRail" aria-label="Location Timezone" onchange="setTimezone(this.value)"></select>
+        <div class="kz-meta">
+          <span class="kz-status" id="kzStatus">Checking...</span>
+          <span class="tabular muted" id="kzClock">--:--:--</span>
+        </div>
+        <div class="kz-track-wrap">
+          <div class="kz-track" id="kzTrack"></div>
+          <div class="kz-ticks"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
+        </div>
+        <div class="kz-list" id="kzList"></div>
+        <div class="kz-alert hidden" id="kzAlert"></div>
       </div>
 
       <div class="rail-card">
@@ -784,6 +887,7 @@
       theme: "day",
       timezone: "Africa/Dar_es_Salaam",
       pingEnabled: true,
+      chart: { symbol: "OANDA:EURUSD", interval: "15" },
       guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
       plans: PRESETS.slice(0, 4).map((pr, i) => planFromPreset(pr, i === 0 ? "p-aplus" : pr.id)),
       trades: []
@@ -801,6 +905,7 @@
           theme: raw.theme === "night" ? "night" : "day",
           timezone: raw.timezone || "Africa/Dar_es_Salaam",
           pingEnabled: raw.pingEnabled !== false,
+          chart: { ...DEFAULT_STATE.chart, ...(raw.chart || {}) },
           guardrails: { ...DEFAULT_STATE.guardrails, ...(raw.guardrails || {}) },
           plans: raw.plans.map(pl => ({
             ...pl,
@@ -820,6 +925,7 @@
     let state = loadState();
     let firedAlerts = new Set();
     let audioCtx = null;
+    let lastChartKey = "";
 
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
     const currentPlan = () => state.plans.find(p => p.id === state.selectedId) || state.plans[0];
@@ -832,6 +938,7 @@
       if ($("settingsThemeBtn")) {
         $("settingsThemeBtn").textContent = t === "night" ? "Switch to Day" : "Switch to Night";
       }
+      if (state.tab === "trading") loadChart(true);
     }
 
     function toggleTheme() {
@@ -954,10 +1061,15 @@
       const utcMins = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
       const localMins = getTzMinuteOfDay(now, tz);
 
-      $("pingBtn").textContent = state.pingEnabled ? "Ping: On" : "Ping: Off";
-      $("kzClock").textContent = new Intl.DateTimeFormat("en-GB", {
+      const pingLabel = state.pingEnabled ? "Ping: On" : "Ping: Off";
+      $("pingBtn").textContent = pingLabel;
+      $("stripPingBtn").textContent = pingLabel;
+
+      const clockStr = new Intl.DateTimeFormat("en-GB", {
         timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
       }).format(now);
+      $("kzClock").textContent = clockStr;
+      $("stripClock").textContent = clockStr;
 
       const offsetMins = ((localMins - Math.floor(utcMins) + 2160) % 1440) - 720;
       const needlePct = (((utcMins + offsetMins) % 1440 + 1440) % 1440) / 1440 * 100;
@@ -965,14 +1077,16 @@
       const activeZones = [];
       const alerts = [];
 
-      const kzSegs = shiftSegsHtml(KILLZONES, offsetMins, 0.55);
-      $("kzTrack").innerHTML = kzSegs + `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
+      const kzSegs = shiftSegsHtml(KILLZONES, offsetMins, 0.58);
+      const needleHtml = `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
+      $("kzTrack").innerHTML = kzSegs + needleHtml;
+      $("stripKzTrack").innerHTML = kzSegs + needleHtml;
 
       const sessionOverlaps = computeOverlapIntervals(SESSIONS, true);
       const activeOverlaps = sessionOverlaps.filter(iv => utcMins >= iv.startUtc && utcMins < iv.endUtc);
       const sessSegs = shiftSegsHtml(SESSIONS, offsetMins, 0.42);
       const sessOv = shiftOverlapHtml(sessionOverlaps, offsetMins);
-      $("sessTrack").innerHTML = sessSegs + sessOv + `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
+      $("stripSessTrack").innerHTML = sessSegs + sessOv + needleHtml;
 
       const rowsHtml = KILLZONES.map(kz => {
         const inZone = utcMins >= kz.startUtc && utcMins < kz.endUtc;
@@ -1003,29 +1117,28 @@
       }).join("");
 
       $("kzList").innerHTML = rowsHtml;
-      $("kzStatus").textContent = activeZones.length ? activeZones.join(" + ") : "Outside Killzones";
+      const statusText = activeZones.length ? activeZones.join(" + ") : "Outside Killzones";
+      $("kzStatus").textContent = statusText;
+      $("stripStatus").textContent = statusText;
 
-      const overlapEl = $("kzOverlapNote");
       if (activeOverlaps.length) {
-        overlapEl.textContent = `Active Overlap: ${activeOverlaps.map(o => o.sig).join(", ")}`;
-        overlapEl.classList.remove("hidden");
+        $("stripOverlap").textContent = `Overlap: ${activeOverlaps.map(o => o.sig).join(", ")}`;
       } else if (sessionOverlaps.length) {
         const nextOv = sessionOverlaps.find(iv => iv.endUtc > utcMins) || sessionOverlaps[0];
-        overlapEl.textContent = `Session Overlap: ${nextOv.sig} (${utcMinutesToTzHm(nextOv.startUtc, tz)}–${utcMinutesToTzHm(nextOv.endUtc, tz)})`;
-        overlapEl.classList.remove("hidden");
+        $("stripOverlap").textContent = `Next Overlap: ${nextOv.sig}`;
       } else {
-        overlapEl.classList.add("hidden");
+        $("stripOverlap").textContent = "";
       }
 
-      const alertEl = $("kzAlert");
-      if (alerts.length) {
-        alertEl.textContent = `10m Alert: ${alerts.join(" • ")}`;
-        alertEl.classList.remove("hidden");
-      } else {
-        alertEl.classList.add("hidden");
-      }
+      const alertText = alerts.length ? `10m Alert: ${alerts.join(" • ")}` : "";
+      $("kzAlert").textContent = alertText;
+      $("kzAlert").classList.toggle("hidden", !alerts.length);
+      $("stripAlert").textContent = alertText;
+      $("stripAlert").classList.toggle("hidden", !alerts.length);
 
-      const winParts = (state.guardrails.windowUtc || "08:00-17:00").split("-");
+      const winUtc = state.guardrails.windowUtc || "08:00-17:00";
+      $("stripWindow").textContent = `${winUtc} UTC`;
+      const winParts = winUtc.split("-");
       if (winParts.length === 2) {
         const toMins = (hm) => {
           const [h, m] = hm.trim().split(":").map(Number);
@@ -1035,8 +1148,60 @@
         const lEnd = utcMinutesToTzHm(toMins(winParts[1]), tz);
         const localLabel = `${lStart} – ${lEnd} (${tz.split("/").pop().replace("_", " ")})`;
         $("gWindowLocal").textContent = localLabel;
-        $("tradingWindowLocal").textContent = localLabel;
+        $("stripWindowLocal").textContent = localLabel;
       }
+    }
+
+    function loadChart(force = false) {
+      const sym = ($("chartSymbol").value || "OANDA:EURUSD").trim().toUpperCase();
+      const interval = $("chartInterval").value || "15";
+      const theme = state.theme === "night" ? "dark" : "light";
+      state.chart = { symbol: sym, interval };
+      save();
+
+      const key = `${sym}|${interval}|${theme}`;
+      if (!force && key === lastChartKey) return;
+      lastChartKey = key;
+
+      const config = {
+        autosize: true,
+        symbol: sym,
+        interval,
+        timezone: state.timezone || "Africa/Dar_es_Salaam",
+        theme,
+        style: "1",
+        locale: "en",
+        allow_symbol_change: true,
+        studies: ["MASimple@tv-basicstudies"],
+        hide_side_toolbar: false,
+        support_host: "https://www.tradingview.com"
+      };
+      $("tvFrame").src = "https://www.tradingview.com/widgetembed/?frameElementId=tvFrame&" + new URLSearchParams({
+        symbol: sym,
+        interval,
+        theme,
+        style: "1",
+        timezone: state.timezone || "Africa/Dar_es_Salaam",
+        withdateranges: "1",
+        hide_side_toolbar: "0",
+        allow_symbol_change: "1",
+        save_image: "1",
+        studies: JSON.stringify(["MASimple@tv-basicstudies"])
+      }).toString();
+      void config;
+    }
+
+    function deletePlan(id, ev) {
+      if (ev) ev.stopPropagation();
+      if (state.plans.length <= 1) {
+        alert("Keep at least one plan in My Plans.");
+        return;
+      }
+      state.plans = state.plans.filter(p => p.id !== id);
+      if (state.selectedId === id) state.selectedId = state.plans[0].id;
+      if (state.activeId === id) state.activeId = state.plans[0].id;
+      save();
+      render();
     }
 
     function renderChecks(items, group, plan, numbered = false) {
@@ -1170,6 +1335,7 @@
             ...DEFAULT_STATE,
             ...parsed,
             theme: parsed.theme === "night" ? "night" : "day",
+            chart: { ...DEFAULT_STATE.chart, ...(parsed.chart || {}) },
             guardrails: { ...DEFAULT_STATE.guardrails, ...(parsed.guardrails || {}) }
           };
           applyTheme();
@@ -1184,15 +1350,20 @@
       if (!$("presetSelect").options.length) {
         $("presetSelect").innerHTML = PRESETS.map(pr => `<option value="${pr.id}">${pr.name}</option>`).join("");
       }
-      if (!$("tzSelect").options.length) {
-        $("tzSelect").innerHTML = TIMEZONES.map(tz => `<option value="${tz.id}">${tz.label}</option>`).join("");
-      }
-      $("tzSelect").value = state.timezone || "Africa/Dar_es_Salaam";
+      const tzOptions = TIMEZONES.map(tz => `<option value="${tz.id}">${tz.label}</option>`).join("");
+      if (!$("tzSelectRail").options.length) $("tzSelectRail").innerHTML = tzOptions;
+      if (!$("tzSelectTrading").options.length) $("tzSelectTrading").innerHTML = tzOptions;
+      $("tzSelectRail").value = state.timezone || "Africa/Dar_es_Salaam";
+      $("tzSelectTrading").value = state.timezone || "Africa/Dar_es_Salaam";
 
       ["strategy", "trading", "journal", "guardrails", "settings"].forEach(t => {
         $("view-" + t).classList.toggle("hidden", state.tab !== t);
         $("tab-" + t).classList.toggle("active", state.tab === t);
       });
+
+      const isTrading = state.tab === "trading";
+      $("appShell").classList.toggle("trading-wide", isTrading);
+      $("rightRail").classList.toggle("hidden", isTrading);
 
       const last = Number(state.lastBackupAt || 0);
       const due = !last || (Date.now() - last) >= SEVEN_DAYS_MS;
@@ -1206,14 +1377,21 @@
         const div = document.createElement("div");
         div.className = "plan-item" + (p.id === state.selectedId ? " active-ui" : "");
         const pill = p.id === state.activeId ? `<span class="badge badge-active">Active</span>` : "";
-        div.innerHTML = `<div class="plan-title"><span><span class="${p.dot || "dot-amber"}"></span>${p.name}</span>${pill}</div><div class="plan-sub">${p.subtitle || "Custom playbook"}</div>`;
+        div.innerHTML = `
+          <div class="plan-title">
+            <span class="plan-title-left"><span class="${p.dot || "dot-amber"}"></span>${p.name}</span>
+            <span class="plan-title-right">${pill}<button type="button" class="del-btn" title="Delete plan" aria-label="Delete ${p.name}">🗑</button></span>
+          </div>
+          <div class="plan-sub">${p.subtitle || "Custom playbook"}</div>
+        `;
         div.onclick = () => { state.selectedId = p.id; save(); render(); };
+        div.querySelector(".del-btn").onclick = (ev) => deletePlan(p.id, ev);
         $("myPlanList").appendChild(div);
       });
 
       $("presetList").innerHTML = PRESETS.map(pr => `
         <div class="plan-item" onclick="$('presetSelect').value='${pr.id}';clonePreset();">
-          <div class="plan-title"><span><span class="${pr.dot}"></span>${pr.name}</span></div>
+          <div class="plan-title"><span class="plan-title-left"><span class="${pr.dot}"></span>${pr.name}</span></div>
           <div class="plan-sub">${pr.subtitle}</div>
         </div>
       `).join("");
@@ -1223,6 +1401,11 @@
       $("activeSwitch").classList.toggle("on", p.id === state.activeId);
       $("planProcess").value = p.process || ""; $("planCriteria").value = p.criteria || "";
       $("planRules").value = p.rules || ""; $("planExit").value = p.exit || ""; $("planNotes").value = p.notes || "";
+
+      const activePlan = state.plans.find(pl => pl.id === state.activeId) || p;
+      $("chartActivePlanLabel").textContent = `Active Plan: ${activePlan.name}`;
+      $("chartSymbol").value = state.chart?.symbol || "OANDA:EURUSD";
+      $("chartInterval").value = state.chart?.interval || "15";
 
       const proc = linesOf(p.process);
       const crit = linesOf(p.criteria);
@@ -1253,7 +1436,6 @@
       $("gTrades").textContent = g.maxTrades; $("gLoss").textContent = "$" + g.maxLoss;
       $("gProfit").textContent = "$" + g.maxProfit; $("gRisk").textContent = g.riskPct + "%";
       $("gWindow").textContent = g.windowUtc + " (UTC)";
-      $("tradingWindowUtc").textContent = g.windowUtc + " (UTC)";
       $("sTrades").value = g.maxTrades; $("sLoss").value = g.maxLoss; $("sProfit").value = g.maxProfit;
       $("sRisk").value = g.riskPct; $("sWindow").value = g.windowUtc;
 
@@ -1280,6 +1462,7 @@
         </tr>
       `).join("") || `<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">No trades logged yet.</td></tr>`;
 
+      if (isTrading) loadChart();
       updateKillzones();
     }
 
