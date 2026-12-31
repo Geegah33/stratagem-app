@@ -277,25 +277,52 @@
     .kz-track-wrap { position: relative; padding: 8px 0 4px; }
     .kz-track {
       position: relative;
-      height: 18px;
+      height: 22px;
       border-radius: 999px;
       background: #eef2f7;
       border: 1px solid var(--border);
       overflow: hidden;
     }
     .kz-seg { position: absolute; top: 0; bottom: 0; }
+    .kz-overlap {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(220, 38, 38, 0.72),
+        rgba(220, 38, 38, 0.72) 4px,
+        rgba(255, 255, 255, 0.85) 4px,
+        rgba(255, 255, 255, 0.85) 8px
+      );
+      border-left: 1px solid rgba(153, 27, 27, 0.85);
+      border-right: 1px solid rgba(153, 27, 27, 0.85);
+      z-index: 2;
+      pointer-events: none;
+    }
     .kz-needle {
       position: absolute;
-      top: 2px;
-      bottom: 2px;
+      top: 1px;
+      bottom: 1px;
       width: 2.5px;
       background: var(--text);
       border-radius: 2px;
       transform: translateX(-50%);
       box-shadow: 0 0 0 2px #fff;
+      z-index: 3;
       pointer-events: none;
     }
     .kz-ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+    .kz-overlap-note {
+      margin-top: 7px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      color: var(--red);
+      font-weight: 600;
+    }
     .kz-list { margin-top: 10px; display: grid; gap: 5px; }
     .kz-row {
       display: flex;
@@ -308,6 +335,7 @@
       border: 1px solid transparent;
     }
     .kz-row.active-kz { border-color: var(--accent-border); background: var(--accent-soft); font-weight: 600; }
+    .kz-row.overlap-kz { box-shadow: inset 3px 0 0 var(--red); }
     .kz-alert {
       margin-top: 8px;
       padding: 7px 9px;
@@ -530,10 +558,6 @@
             <label class="field">Risk per trade (%) <input id="sRisk" type="number" step="0.1" min="0.1" /></label>
           </div>
           <label class="field">Trading Window (UTC) <input id="sWindow" placeholder="08:00-17:00" /></label>
-          <div class="grid2">
-            <label class="field">STRATAGEM Magic <input id="sMagicStratagem" type="number" /></label>
-            <label class="field">Telegram EA Magic <input id="sMagicTelegram" type="number" /></label>
-          </div>
           <button class="btn btn-primary" onclick="saveGuardrails()">Save Guardrails</button>
         </div>
       </section>
@@ -574,6 +598,7 @@
           <div class="kz-track" id="kzTrack"></div>
           <div class="kz-ticks"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></div>
         </div>
+        <div class="kz-overlap-note hidden" id="kzOverlapNote"></div>
         <div class="kz-list" id="kzList"></div>
         <div class="kz-alert hidden" id="kzAlert"></div>
       </div>
@@ -582,7 +607,6 @@
         <p class="rail-title">Trading Window</p>
         <div class="rail-num tabular" id="gWindow">08:00 - 17:00 (UTC)</div>
         <div class="muted tabular" id="gWindowLocal" style="margin-top:3px;"></div>
-        <div class="muted tabular" id="gMagicMap" style="margin-top:6px;"></div>
       </div>
     </div>
   </div>
@@ -689,7 +713,6 @@
       prepConfirmedDate: "", lastBackupAt: 0,
       timezone: "Africa/Dar_es_Salaam",
       pingEnabled: true,
-      magicNumbers: { stratagem: 889900, telegram: 778899, manual: 0 },
       guardrails: { maxTrades: 5, maxLoss: 300, maxProfit: 100, riskPct: 1, windowUtc: "08:00-17:00" },
       plans: PRESETS.slice(0, 4).map((pr, i) => planFromPreset(pr, i === 0 ? "p-aplus" : pr.id)),
       trades: []
@@ -704,7 +727,6 @@
           ...raw,
           timezone: raw.timezone || "Africa/Dar_es_Salaam",
           pingEnabled: raw.pingEnabled !== false,
-          magicNumbers: { ...DEFAULT_STATE.magicNumbers, ...(raw.magicNumbers || {}) },
           guardrails: { ...DEFAULT_STATE.guardrails, ...(raw.guardrails || {}) },
           plans: raw.plans.map(pl => ({
             ...pl,
@@ -785,6 +807,26 @@
       return (h * 60 + m) % 1440;
     }
 
+    function computeOverlapIntervals(zones) {
+      const intervals = [];
+      let current = null;
+      for (let m = 0; m < 1440; m++) {
+        const active = zones.filter(kz => m >= kz.startUtc && m < kz.endUtc);
+        if (active.length >= 2) {
+          const sig = active.map(z => z.name).join(" + ");
+          if (current && current.sig === sig && current.endUtc === m) {
+            current.endUtc = m + 1;
+          } else {
+            current = { startUtc: m, endUtc: m + 1, sig, zones: active };
+            intervals.push(current);
+          }
+        } else {
+          current = null;
+        }
+      }
+      return intervals;
+    }
+
     function updateKillzones() {
       const tz = state.timezone || "Africa/Dar_es_Salaam";
       const now = new Date();
@@ -800,17 +842,34 @@
       const needlePct = (((utcMins + offsetMins) % 1440 + 1440) % 1440) / 1440 * 100;
 
       const activeZones = [];
+      const overlapZoneIds = new Set();
       const alerts = [];
+
+      const overlaps = computeOverlapIntervals(KILLZONES);
+      const activeOverlaps = overlaps.filter(iv => utcMins >= iv.startUtc && utcMins < iv.endUtc);
+      overlaps.forEach(iv => iv.zones.forEach(z => overlapZoneIds.add(z.id)));
 
       const segsHtml = KILLZONES.map(kz => {
         const s = ((kz.startUtc + offsetMins) % 1440 + 1440) % 1440;
         const e = ((kz.endUtc + offsetMins) % 1440 + 1440) % 1440;
         if (e > s) {
-          return `<div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((e - s) / 1440) * 100}%;background:${kz.color};opacity:0.6;mix-blend-mode:multiply;"></div>`;
+          return `<div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((e - s) / 1440) * 100}%;background:${kz.color};opacity:0.45;"></div>`;
         }
         return `
-          <div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((1440 - s) / 1440) * 100}%;background:${kz.color};opacity:0.6;mix-blend-mode:multiply;"></div>
-          <div class="kz-seg" style="left:0%;width:${(e / 1440) * 100}%;background:${kz.color};opacity:0.6;mix-blend-mode:multiply;"></div>
+          <div class="kz-seg" style="left:${(s / 1440) * 100}%;width:${((1440 - s) / 1440) * 100}%;background:${kz.color};opacity:0.45;"></div>
+          <div class="kz-seg" style="left:0%;width:${(e / 1440) * 100}%;background:${kz.color};opacity:0.45;"></div>
+        `;
+      }).join("");
+
+      const overlapSegsHtml = overlaps.map(iv => {
+        const s = ((iv.startUtc + offsetMins) % 1440 + 1440) % 1440;
+        const e = ((iv.endUtc + offsetMins) % 1440 + 1440) % 1440;
+        if (e > s) {
+          return `<div class="kz-overlap" title="Overlap: ${iv.sig}" style="left:${(s / 1440) * 100}%;width:${((e - s) / 1440) * 100}%;"></div>`;
+        }
+        return `
+          <div class="kz-overlap" title="Overlap: ${iv.sig}" style="left:${(s / 1440) * 100}%;width:${((1440 - s) / 1440) * 100}%;"></div>
+          <div class="kz-overlap" title="Overlap: ${iv.sig}" style="left:0%;width:${(e / 1440) * 100}%;"></div>
         `;
       }).join("");
 
@@ -834,17 +893,30 @@
 
         const startLocal = utcMinutesToTzHm(kz.startUtc, tz);
         const endLocal = utcMinutesToTzHm(kz.endUtc, tz);
+        const hasOverlap = overlapZoneIds.has(kz.id);
         return `
-          <div class="kz-row ${inZone ? "active-kz" : ""}">
+          <div class="kz-row ${inZone ? "active-kz" : ""} ${hasOverlap ? "overlap-kz" : ""}">
             <span><i style="display:inline-block;width:8px;height:8px;border-radius:999px;background:${kz.color};margin-right:6px;"></i>${kz.name}</span>
             <span class="tabular">${startLocal}–${endLocal}</span>
           </div>
         `;
       }).join("");
 
-      $("kzTrack").innerHTML = segsHtml + `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
+      $("kzTrack").innerHTML = segsHtml + overlapSegsHtml + `<div class="kz-needle" style="left:${needlePct}%;"></div>`;
       $("kzList").innerHTML = rowsHtml;
       $("kzStatus").textContent = activeZones.length ? activeZones.join(" + ") : "Outside Killzones";
+
+      const overlapEl = $("kzOverlapNote");
+      if (activeOverlaps.length) {
+        overlapEl.textContent = `Active Overlap: ${activeOverlaps.map(o => o.sig).join(", ")}`;
+        overlapEl.classList.remove("hidden");
+      } else if (overlaps.length) {
+        const nextOv = overlaps[0];
+        overlapEl.textContent = `Scheduled Overlap: ${nextOv.sig} (${utcMinutesToTzHm(nextOv.startUtc, tz)}–${utcMinutesToTzHm(nextOv.endUtc, tz)})`;
+        overlapEl.classList.remove("hidden");
+      } else {
+        overlapEl.classList.add("hidden");
+      }
 
       const alertEl = $("kzAlert");
       if (alerts.length) {
@@ -864,7 +936,6 @@
         const lEnd = utcMinutesToTzHm(toMins(winParts[1]), tz);
         $("gWindowLocal").textContent = `${lStart} – ${lEnd} (${tz.split("/").pop().replace("_", " ")})`;
       }
-      $("gMagicMap").textContent = `Magic: STRATAGEM ${state.magicNumbers.stratagem} · TG ${state.magicNumbers.telegram} · Manual 0`;
     }
 
     function renderChecks(items, group, plan, numbered = false) {
@@ -964,11 +1035,6 @@
         riskPct: Number($("sRisk").value) || 1,
         windowUtc: $("sWindow").value.trim() || "08:00-17:00"
       };
-      state.magicNumbers = {
-        stratagem: Number($("sMagicStratagem").value) || 889900,
-        telegram: Number($("sMagicTelegram").value) || 778899,
-        manual: 0
-      };
       save(); render();
     }
 
@@ -1002,7 +1068,6 @@
           state = {
             ...DEFAULT_STATE,
             ...parsed,
-            magicNumbers: { ...DEFAULT_STATE.magicNumbers, ...(parsed.magicNumbers || {}) },
             guardrails: { ...DEFAULT_STATE.guardrails, ...(parsed.guardrails || {}) }
           };
           save(); render();
@@ -1086,8 +1151,6 @@
       $("gWindow").textContent = g.windowUtc + " (UTC)";
       $("sTrades").value = g.maxTrades; $("sLoss").value = g.maxLoss; $("sProfit").value = g.maxProfit;
       $("sRisk").value = g.riskPct; $("sWindow").value = g.windowUtc;
-      $("sMagicStratagem").value = state.magicNumbers.stratagem;
-      $("sMagicTelegram").value = state.magicNumbers.telegram;
 
       const activeTrades = state.trades.filter(tr => tr.planId === state.activeId);
       const wins = activeTrades.filter(tr => tr.pnl > 0).length;
